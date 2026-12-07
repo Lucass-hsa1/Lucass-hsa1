@@ -368,10 +368,10 @@ def marcha(s, x_ini, base, espaco=46, altura=78, passo=2.8):
         camadas = ''
         if atual is not None:
             camadas += (f'<use href="#ev{atual}" fill="#fff"><animate attributeName="opacity" values="{op_atual}" '
-                        f'keyTimes="0;.42;.58;1" {rep}/></use>')
+                        f'keyTimes="0;.47;.53;1" {rep}/></use>')
         if proxima is not None:
             camadas += (f'<use href="#ev{proxima}"><animate attributeName="opacity" values="{op_proxima}" '
-                        f'keyTimes="0;.42;.58;1" {rep}/></use>')
+                        f'keyTimes="0;.47;.53;1" {rep}/></use>')
         return (f'<g><animateTransform attributeName="transform" type="translate" '
                 f'values="{x(de):.1f} {base};{x(para):.1f} {base}" {rep}/><g>{balanco}{camadas}</g></g>')
 
