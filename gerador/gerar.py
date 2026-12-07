@@ -418,6 +418,74 @@ def botao(c, k):
     s.salvar(f'botao-{c["id"]}.svg')
 
 
+TRAJETORIA = [
+    dict(quando='Grupo Bauminas  ·  2020 – 2024', titulo='Chão de fábrica',
+         texto='Quase quatro anos na expedição e no recebimento de uma indústria. Ali aprendi processo, '
+               'controle de qualidade, normas, documentação e o sistema de gestão rodando no dia a dia da operação.'),
+    dict(quando='Digivolution  ·  2024 – hoje', titulo='Fundador',
+         texto='Levo esse olhar para cada sistema que construo: primeiro entender como a operação roda de '
+               'verdade, depois automatizar o que trava.'),
+]
+
+
+def trajetoria():
+    """Do chão de fábrica ao sistema: caixas numa esteira que viram pontos de luz."""
+    W, H = 1200, 340
+    s = Svg(W, H, 'De onde eu venho: quase quatro anos no chão de fábrica do Grupo Bauminas, hoje fundador da Digivolution')
+    rnd = random.Random(500)
+    s.defs.append(f'<clipPath id="moldura"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22"/></clipPath>')
+    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
+          cometa(1, 1, W - 2, H - 2, 22, 14, 2.0, tam=70))
+
+    # Dois blocos de texto, com a seta no meio.
+    colunas = [(48, TRAJETORIA[0]), (652, TRAJETORIA[1])]
+    for k, (x, item) in enumerate(colunas):
+        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .15:.2f}s">',
+              f'<rect x="{x}" y="58" width="22" height="2" fill="{VERDE}"/>',
+              s.texto(x + 34, 65, item['quando'], ('grotesk', 500), 16, CINZA),
+              s.texto(x - 2, 112, item['titulo'], ('outfit', 700), 36, TEXTO))
+        for i, linha in enumerate(quebrar(item['texto'], 'grotesk', 400, 19, 500)[:4]):
+            s.add(s.texto(x, 152 + i * 28, linha, ('grotesk', 400), 19, TEXTO_2))
+        s.add('</g>')
+    s.add(f'<line x1="600" y1="54" x2="600" y2="206" stroke="{BORDA}" stroke-width="1.5"/>',
+          f'<rect x="586" y="112" width="28" height="28" rx="8" fill="{CARTAO}"/>',
+          s.texto(600, 133, '→', ('grotesk', 500), 22, VERDE, ancora='middle'))
+
+    # Esteira: trilho com roletes andando e caixas que viram luz no fim.
+    y_trilho, x_ini, x_fim = 292, 48, 860
+    s.add(f'<line x1="{x_ini}" y1="{y_trilho}" x2="{x_fim}" y2="{y_trilho}" stroke="#22302f" stroke-width="2"/>',
+          f'<line x1="{x_ini}" y1="{y_trilho + 7}" x2="{x_fim}" y2="{y_trilho + 7}" stroke="{VERDE}" stroke-opacity=".55" '
+          f'stroke-width="3" stroke-dasharray="3 27"><animate attributeName="stroke-dashoffset" values="30;0" dur="1s" '
+          f'repeatCount="indefinite"/></line>')
+    caixas, volta = 7, 10.5
+    for k in range(caixas):
+        atraso = volta * k / caixas
+        larg, alt = (26, 20) if k % 3 else (32, 24)
+        s.add(f'<g opacity="0">'
+              f'<animateTransform attributeName="transform" type="translate" values="{x_ini} 0;{x_fim - 20} 0" '
+              f'dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
+              f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.86;1" dur="{volta}s" '
+              f'begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
+              f'<rect x="0" y="{y_trilho - alt - 3}" width="{larg}" height="{alt}" rx="3" fill="#0f1a1a" '
+              f'stroke="{VERDE}" stroke-opacity=".8" stroke-width="1.5"/>'
+              f'<line x1="{larg / 2}" y1="{y_trilho - alt - 3}" x2="{larg / 2}" y2="{y_trilho - alt + 5}" '
+              f'stroke="{VERDE}" stroke-opacity=".6" stroke-width="1.2"/></g>')
+    # Onde a esteira acaba, a carga vira ponto de luz subindo.
+    for k in range(26):
+        x = rnd.uniform(880, 1150)
+        y0 = rnd.uniform(262, 302)
+        sobe = rnd.uniform(22, 48)
+        dur = rnd.uniform(3.2, 5.5)
+        ini = -rnd.uniform(0, dur)
+        s.add(f'<circle cx="{x:.1f}" cy="{y0:.1f}" r="{rnd.uniform(1.2, 2.2):.2f}" '
+              f'fill="{VERDE_CLARO if rnd.random() < .8 else "#ffffff"}" opacity="0">'
+              f'<animate attributeName="cy" values="{y0:.1f};{y0 - sobe:.1f}" dur="{dur:.2f}s" '
+              f'begin="{ini:.2f}s" repeatCount="indefinite"/>'
+              f'<animate attributeName="opacity" values="0;.9;0" dur="{dur:.2f}s" '
+              f'begin="{ini:.2f}s" repeatCount="indefinite"/></circle>')
+    s.salvar('trajetoria.svg')
+
+
 def chamada():
     W, H = 1200, 250
     s = Svg(W, H, 'Tem um processo travando a sua empresa? Me chama.')
@@ -445,6 +513,8 @@ if __name__ == '__main__':
     for modo in ('escuro', 'claro'):
         secao('produtos', 'O que eu toco hoje', 'produtos da Digivolution, todos no ar', modo)
         secao('pessoais', 'Laboratório', 'projetos pessoais', modo)
+        secao('trajetoria', 'De onde eu venho', 'o chão de fábrica que virou método', modo)
+    trajetoria()
     for k, p in enumerate(PRODUTOS):
         cartao_produto(p, k)
     for k, p in enumerate(PESSOAIS):

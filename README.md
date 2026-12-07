@@ -4,7 +4,7 @@
 
 ### Oi, eu sou o Lucas.
 
-Tenho 25 anos e sou fundador da **[Digivolution](https://digivolutionsolucoes.com.br)**, em Minas Gerais. Pego o que trava o dia a dia de uma empresa, seja atendimento, agenda, pedidos, estoque ou prospecção, e transformo em sistema que roda sozinho. Cuido do caminho inteiro: entendo o problema junto com o cliente, desenho a solução, coloco no ar e acompanho de perto depois.
+Tenho 25 anos e sou fundador da **[Digivolution](https://digivolutionsolucoes.com.br)**, em Minas Gerais. Pego o que trava o dia a dia de uma empresa, seja atendimento, agenda, pedidos, estoque ou prospecção, e transformo em sistema que roda sozinho. Cuido do caminho inteiro: entendo o problema junto com o cliente, desenho a solução, coloco no ar e acompanho de perto depois. Antes disso, passei quase quatro anos no chão de fábrica do Grupo Bauminas, e é de lá que vem o meu jeito de enxergar processo.
 
 Uso IA em todas as etapas, do desenvolvimento ao atendimento dentro dos próprios produtos. É assim que consigo manter vários sistemas em produção ao mesmo tempo. Em paralelo, curso Engenharia da Computação.
 
@@ -35,6 +35,17 @@ Uso IA em todas as etapas, do desenvolvimento ao atendimento dentro dos próprio
   <a href="https://jogo-xadrez.digivols.com.br"><img src="assets/pessoal-gambito.svg" width="100%" alt="Gambito Eterno: xadrez reinventado como roguelike de cartas"></a>
   <a href="https://lucasaraujo-dev.com/investidor"><img src="assets/pessoal-investidor.svg" width="100%" alt="Investidor: assistente de mercado com vários modelos de IA"></a>
   <a href="https://innobyteshop.com.br"><img src="assets/pessoal-innobyte.svg" width="100%" alt="InnoByte Shop: loja de tecnologia com gestão própria"></a>
+</p>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-trajetoria-escuro.svg">
+  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho: o chão de fábrica que virou método">
+</picture>
+
+<p align="center">
+  <img src="assets/trajetoria.svg" width="100%" alt="Grupo Bauminas, 2020 a 2024: quase quatro anos na expedição e no recebimento de uma indústria, aprendendo processo, qualidade, normas e documentação. Digivolution, 2024 até hoje: fundador, levando esse olhar de operação para cada sistema.">
 </p>
 
 <br>

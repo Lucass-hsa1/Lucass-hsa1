@@ -1,0 +1,5 @@
+As fontes em gerador/fontes/ (e embutidas nas artes de assets/) são distribuídas sob a SIL Open Font License 1.1:
+https://openfontlicense.org
+
+Outfit: Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+SpaceGrotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
