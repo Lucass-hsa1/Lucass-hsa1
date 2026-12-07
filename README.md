@@ -1,57 +1,59 @@
 <p align="center">
-  <img src="assets/cabecalho.svg" width="100%" alt="Lucas Araújo, fundador da Digivolution. Construo sistemas que fazem empresas rodarem.">
+  <img src="assets/cabecalho.svg" width="100%" alt="Lucas Araújo, fundador da Digivolution. Faço sistemas para pequenas e médias empresas.">
 </p>
 
 ### Oi, eu sou o Lucas.
 
-Tenho 25 anos e sou fundador da **[Digivolution](https://digivolutionsolucoes.com.br)**, em Minas Gerais. Pego o que trava o dia a dia de uma empresa, seja atendimento, agenda, pedidos, estoque ou prospecção, e transformo em sistema que roda sozinho. Cuido do caminho inteiro: entendo o problema junto com o cliente, desenho a solução, coloco no ar e acompanho de perto depois. Antes de empreender, fiz o caminho inteiro: comecei na portaria do Grupo Bauminas, fiz o SENAI de aprendizagem industrial, vivi cinco anos de indústria entre PCP, PCM, qualidade e gestão de equipe, e depois fui para redes e suporte de TI. É dessa estrada que vem o meu jeito de enxergar processo.
+Tenho 25 anos, sou de Minas Gerais e fundei a **[Digivolution](https://digivolutionsolucoes.com.br)**. A gente faz sistemas para pequenas e médias empresas, e eu fico em todas as etapas, desde a primeira conversa com o cliente até depois que o sistema está rodando.
 
-Uso IA em todas as etapas, do desenvolvimento ao atendimento dentro dos próprios produtos. É assim que consigo manter vários sistemas em produção ao mesmo tempo. Em paralelo, curso Engenharia da Computação.
+Antes disso, trabalhei na indústria. Fiz o curso de aprendizagem industrial do SENAI, entrei no Grupo Bauminas pela portaria, como terceirizado, e depois fui contratado para a operação. Foram cinco anos lá, passando por PCP, PCM, qualidade e expedição, cuidando de equipe e apresentando resultados. Depois fui para a Vip Tecnologia, trabalhar com redes, infraestrutura e suporte. Muito do jeito que eu penso um sistema hoje veio dessa época.
+
+Uso IA no dia a dia, tanto para programar quanto dentro dos produtos, no atendimento. É isso que me permite cuidar de vários sistemas ao mesmo tempo. Também estou cursando Engenharia da Computação.
 
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/secao-produtos-escuro.svg">
-  <img src="assets/secao-produtos-claro.svg" width="100%" alt="O que eu toco hoje: produtos da Digivolution, todos no ar">
+  <img src="assets/secao-produtos-claro.svg" width="100%" alt="O que eu toco hoje: os sistemas da Digivolution">
 </picture>
 
 <p align="center">
-  <a href="https://probarbermanager.com.br"><img src="assets/produto-probarber.svg" width="49%" alt="ProBarber Manager: gestão de barbearias com agenda pelo WhatsApp feita por IA"></a>
-  <a href="https://ochatz.com.br"><img src="assets/produto-chatz.svg" width="49%" alt="chatz: atendimento de todos os canais numa caixa de entrada só"></a>
-  <a href="https://seucatalogoplus.com.br"><img src="assets/produto-catalogo.svg" width="49%" alt="Catálogo Plus: catálogo digital com carrinho e pedidos"></a>
-  <a href="https://oautomax.com.br"><img src="assets/produto-automax.svg" width="49%" alt="AUTOMAX + OTTO: automações sob medida e uma IA que trabalha pelo WhatsApp"></a>
-  <a href="https://ogoleads.com.br"><img src="assets/produto-goleads.svg" width="49%" alt="GoLeads: prospecção B2B por nicho e região"></a>
-  <a href="https://healthy-ecom.digivols.com.br"><img src="assets/produto-healthy.svg" width="49%" alt="Healthy Ecom: loja própria e marketplaces num painel só"></a>
+  <a href="https://probarbermanager.com.br"><img src="assets/produto-probarber.svg" width="49%" alt="ProBarber Manager: gestão de barbearia, com o cliente marcando horário com a IA no WhatsApp"></a>
+  <a href="https://ochatz.com.br"><img src="assets/produto-chatz.svg" width="49%" alt="chatz: conversas de todos os canais numa tela só"></a>
+  <a href="https://seucatalogoplus.com.br"><img src="assets/produto-catalogo.svg" width="49%" alt="Catálogo Plus: catálogo online com carrinho"></a>
+  <a href="https://oautomax.com.br"><img src="assets/produto-automax.svg" width="49%" alt="AUTOMAX + OTTO: automações sob medida e uma IA que recebe pedidos pelo WhatsApp"></a>
+  <a href="https://ogoleads.com.br"><img src="assets/produto-goleads.svg" width="49%" alt="GoLeads: busca de empresas por nicho e região"></a>
+  <a href="https://healthy-ecom.digivols.com.br"><img src="assets/produto-healthy.svg" width="49%" alt="Healthy Ecom: loja virtual e marketplaces no mesmo painel"></a>
 </p>
 
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/secao-pessoais-escuro.svg">
-  <img src="assets/secao-pessoais-claro.svg" width="100%" alt="Laboratório: projetos pessoais">
+  <img src="assets/secao-pessoais-claro.svg" width="100%" alt="Projetos pessoais">
 </picture>
 
 <p align="center">
-  <a href="https://jogo-xadrez.digivols.com.br"><img src="assets/pessoal-gambito.svg" width="100%" alt="Gambito Eterno: xadrez reinventado como roguelike de cartas"></a>
-  <a href="https://lucasaraujo-dev.com/investidor"><img src="assets/pessoal-investidor.svg" width="100%" alt="Investidor: assistente de mercado com vários modelos de IA"></a>
-  <a href="https://innobyteshop.com.br"><img src="assets/pessoal-innobyte.svg" width="100%" alt="InnoByte Shop: loja de tecnologia com gestão própria"></a>
+  <a href="https://jogo-xadrez.digivols.com.br"><img src="assets/pessoal-gambito.svg" width="100%" alt="Gambito Eterno: xadrez com cartas, no estilo roguelike"></a>
+  <a href="https://lucasaraujo-dev.com/investidor"><img src="assets/pessoal-investidor.svg" width="100%" alt="Investidor: assistente da bolsa com vários modelos de IA"></a>
+  <a href="https://innobyteshop.com.br"><img src="assets/pessoal-innobyte.svg" width="100%" alt="InnoByte Shop: minha loja de tecnologia"></a>
 </p>
 
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/secao-trajetoria-escuro.svg">
-  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho: da portaria ao planejamento, do cabo ao sistema">
+  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho">
 </picture>
 
 <p align="center">
-  <img src="assets/trajetoria.svg" width="100%" alt="De onde eu venho. Atendimento: um ano na portaria do Grupo Bauminas. Indústria: SENAI de aprendizagem industrial e a operação por dentro, com PCP, PCM, qualidade, expedição, gestão de equipe e DDS. Infraestrutura: redes e suporte de TI na Vip Tecnologia. Fundador: a Digivolution, juntando tudo isso em sistemas.">
+  <img src="assets/trajetoria.svg" width="100%" alt="De onde eu venho. SENAI: curso de aprendizagem industrial. Grupo Bauminas, terceirizado: um ano na portaria. Grupo Bauminas, contratado: PCP, PCM, qualidade e expedição, liderança de equipe, planejamento da operação, DDS e apresentação de resultados. Vip Tecnologia: redes, infraestrutura, suporte técnico, manutenção de computadores e eletrônica, até maio de 2026. Digivolution, hoje: fundador.">
 </p>
 
 <br>
 
 <p align="center">
-  <img src="assets/chamada.svg" width="100%" alt="Tem um processo travando a sua empresa? Me chama. A gente transforma em sistema.">
+  <img src="assets/chamada.svg" width="100%" alt="Precisa de um sistema para a sua empresa? Me chama no LinkedIn ou por e-mail.">
 </p>
 
 <p align="center">

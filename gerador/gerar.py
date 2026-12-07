@@ -39,41 +39,43 @@ CINZA = '#7d9692'
 # ─── Conteúdo ────────────────────────────────────────────────────────────────
 
 FRASES = [
-    'Construo sistemas que fazem empresas rodarem.',
-    'Atendimento, gestão e automação com IA.',
-    'Da primeira conversa ao sistema no ar.',
+    'Faço sistemas para pequenas e médias empresas.',
+    'Comecei no chão de fábrica. Hoje faço software.',
+    'São seis sistemas no ar, todos da Digivolution.',
 ]
 
 PRODUTOS = [
     dict(id='probarber', nome='ProBarber Manager', nicho='Barbearias', logo='probarber.png',
-         texto='Agenda, comanda, caixa e comissões num lugar só, com a IA marcando horário pelo WhatsApp.',
+         texto='Agenda, comanda, caixa e comissões da barbearia. O cliente marca horário com a IA no WhatsApp.',
          site='probarbermanager.com.br'),
-    dict(id='chatz', nome='chatz', nicho='Atendimento em todos os canais', logo='chatz.png',
-         texto='WhatsApp, Instagram, Telegram, e-mail e chat do site na mesma caixa de entrada, com equipe e IA juntas.',
+    dict(id='chatz', nome='chatz', nicho='Atendimento', logo='chatz.png',
+         texto='Todas as conversas da empresa numa tela só: WhatsApp, Instagram, Telegram, e-mail e site.',
          site='ochatz.com.br'),
     dict(id='catalogo', nome='Catálogo Plus', nicho='Lojas e distribuidores', logo='catalogo.png',
-         texto='Catálogo digital com carrinho: o cliente abre o link, escolhe e fecha o pedido sem instalar nada.',
+         texto='Catálogo online com carrinho. O cliente abre o link, monta o pedido e envia, '
+               'sem precisar instalar nada.',
          site='seucatalogoplus.com.br'),
-    dict(id='automax', nome='AUTOMAX + OTTO', nicho='Automação com IA', logo='automax.png',
-         texto='Automações sob medida e o OTTO, a IA que recebe pedidos pelo WhatsApp e entrega pronto.',
+    dict(id='automax', nome='AUTOMAX + OTTO', nicho='Automação', logo='automax.png',
+         texto='Automações sob medida e o OTTO, uma IA que recebe os pedidos pelo WhatsApp.',
          site='oautomax.com.br'),
-    dict(id='goleads', nome='GoLeads', nicho='Prospecção B2B', logo='goleads.png',
-         texto='Encontra empresas por nicho e região, organiza em carteiras e faz a primeira abordagem pelo WhatsApp.',
+    dict(id='goleads', nome='GoLeads', nicho='Prospecção', logo='goleads.png',
+         texto='Encontra empresas por nicho e região e já manda a primeira mensagem pelo WhatsApp.',
          site='ogoleads.com.br'),
-    dict(id='healthy', nome='Healthy Ecom', nicho='E-commerce multicanal', logo='healthy.png',
-         texto='Loja própria e marketplaces num painel só, com estoque, pedidos, nota fiscal e financeiro juntos.',
+    dict(id='healthy', nome='Healthy Ecom', nicho='E-commerce', logo='healthy.png',
+         texto='A loja virtual e os marketplaces no mesmo painel, com estoque, pedidos, notas fiscais '
+               'e financeiro.',
          site='healthy-ecom.digivols.com.br'),
 ]
 
 PESSOAIS = [
     dict(id='gambito', nome='Gambito Eterno', tipo='jogo',
-         texto='Xadrez reinventado como roguelike de cartas: peças exóticas, relíquias e um desafio novo por dia.',
+         texto='Um xadrez com cartas e peças diferentes, no estilo roguelike, com um desafio novo todo dia.',
          site='jogo-xadrez.digivols.com.br'),
-    dict(id='investidor', nome='Investidor', tipo='IA aplicada',
-         texto='Assistente que lê a bolsa brasileira e a americana com vários modelos de IA ao mesmo tempo.',
+    dict(id='investidor', nome='Investidor', tipo='finanças',
+         texto='Assistente que acompanha a bolsa brasileira e a americana comparando a análise de vários modelos de IA.',
          site='lucasaraujo-dev.com/investidor'),
-    dict(id='innobyte', nome='InnoByte Shop', tipo='e-commerce',
-         texto='Loja de tecnologia com painel de gestão próprio e catálogo de fornecedores que se atualiza sozinho.',
+    dict(id='innobyte', nome='InnoByte Shop', tipo='loja',
+         texto='Minha loja de produtos de tecnologia, com gestão própria e catálogo puxado direto dos fornecedores.',
          site='innobyteshop.com.br'),
 ]
 
@@ -580,10 +582,12 @@ def cartao_produto(p, k):
           f'clip-path="url(#cantos)"/></g>',
           s.texto(118, 64, p['nome'], ('outfit', 700), 31, TEXTO),
           s.texto(119, 92, p['nicho'], ('grotesk', 400), 17, CINZA))
-    for i, linha in enumerate(quebrar(p['texto'], 'grotesk', 400, 20, W - 72)[:3]):
+    linhas = quebrar(p['texto'], 'grotesk', 400, 20, W - 72)
+    assert len(linhas) <= 2, f'{p["id"]}: texto passa de duas linhas e encosta no rodapé'
+    for i, linha in enumerate(linhas):
         s.add(s.texto(36, 146 + i * 29, linha, ('grotesk', 400), 20, TEXTO_2))
     s.add(f'<rect x="36" y="208" width="14" height="2" fill="{VERDE}"/>',
-          s.texto(58, 214, 'Em produção', ('grotesk', 500), 15, VERDE),
+          s.texto(58, 214, 'No ar', ('grotesk', 500), 15, VERDE),
           s.texto(W - 36, 214, p['site'] + '  ↗', ('grotesk', 400), 15, CINZA, ancora='end'),
           '</g>')
     s.salvar(f'produto-{p["id"]}.svg')
@@ -630,50 +634,58 @@ def botao(c, k):
 
 
 TRAJETORIA = [
-    dict(quando='Grupo Bauminas  ·  portaria', titulo='Atendimento',
-         texto='Comecei na portaria, como terceirizado. Um ano recebendo gente o dia todo me ensinou a ouvir, '
-               'atender bem e resolver na hora.'),
-    dict(quando='SENAI + Grupo Bauminas', titulo='Indústria',
-         texto='Aprendizagem industrial no SENAI e a operação por dentro: PCP, PCM, qualidade e expedição. '
-               'Liderei equipe, planejei a operação, conduzi DDS e apresentei resultados para a gestão.'),
-    dict(quando='Vip Tecnologia  ·  até 2026', titulo='Infraestrutura',
-         texto='Redes, infraestrutura, suporte de TI, manutenção de micros e eletrônica. Aprendi como a '
-               'tecnologia funciona por baixo.'),
+    dict(quando='SENAI', titulo='Aprendiz',
+         texto='Curso de aprendizagem industrial. Foi o meu primeiro contato com a indústria.'),
+    dict(quando='Grupo Bauminas  ·  terceirizado', titulo='Portaria',
+         texto='Um ano na portaria, lidando com o público o dia inteiro. Foi onde eu mais aprendi sobre atendimento.'),
+    dict(quando='Grupo Bauminas  ·  contratado', titulo='Operação',
+         texto='Passei por PCP, PCM, qualidade e expedição. Liderava equipe, planejava a operação, conduzia o DDS '
+               'e apresentava os resultados nas reuniões.'),
+    dict(quando='Vip Tecnologia', titulo='Suporte e redes',
+         texto='Redes, infraestrutura, suporte técnico, manutenção de computadores e eletrônica, até maio de 2026.'),
     dict(quando='Digivolution  ·  hoje', titulo='Fundador',
-         texto='Junto tudo isso para construir sistemas que resolvem a operação de verdade, do balcão de '
-               'atendimento ao chão de fábrica.'),
+         texto='Criei a Digivolution e desenvolvo os sistemas da empresa, da primeira conversa com o cliente '
+               'até a manutenção.'),
 ]
 
 
 def trajetoria():
-    """Da portaria ao sistema: quatro etapas e uma esteira onde as caixas viram pontos de luz."""
-    W, H = 1200, 530
-    s = Svg(W, H, 'De onde eu venho: portaria e indústria no Grupo Bauminas, SENAI, infraestrutura na Vip '
+    """Linha do tempo em cinco etapas e, embaixo, uma esteira onde as caixas viram pontos de luz."""
+    W, H, topo, passo = 1200, 640, 58, 102
+    s = Svg(W, H, 'De onde eu venho: SENAI, portaria e operação no Grupo Bauminas, suporte e redes na Vip '
                   'Tecnologia e hoje fundador da Digivolution')
     rnd = random.Random(500)
     s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
           cometa(1, 1, W - 2, H - 2, 22, 16, 2.0, tam=60))
 
-    celulas = [(48, 0), (652, 0), (48, 1), (652, 1)]
-    for k, ((x, linha), item) in enumerate(zip(celulas, TRAJETORIA)):
-        y0 = 62 + linha * 214
-        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .12:.2f}s">',
-              f'<rect x="{x}" y="{y0 - 7}" width="22" height="2" fill="{VERDE}"/>',
-              s.texto(x + 34, y0, item['quando'], ('grotesk', 500), 16, CINZA),
-              s.texto(x - 2, y0 + 44, item['titulo'], ('outfit', 700), 34, TEXTO))
-        for i, l in enumerate(quebrar(item['texto'], 'grotesk', 400, 19, 500)[:4]):
-            s.add(s.texto(x, y0 + 82 + i * 27, l, ('grotesk', 400), 19, TEXTO_2))
+    xp, xt, xd = 62, 96, 420          # ponto da linha do tempo, título, texto
+    ys = [topo + k * passo for k in range(len(TRAJETORIA))]
+    s.add(f'<line x1="{xp}" y1="{ys[0] + 22}" x2="{xp}" y2="{ys[-1] + 22}" stroke="{BORDA}" stroke-width="2"/>',
+          f'<line x1="{xp}" y1="{ys[0] + 22}" x2="{xp}" y2="{ys[-1] + 22}" stroke="{VERDE}" stroke-width="2" '
+          f'stroke-linecap="round" pathLength="100" stroke-dasharray="18 82">'
+          f'<animate attributeName="stroke-dashoffset" values="18;-100" dur="5s" repeatCount="indefinite"/></line>')
+    for k, (y0, item) in enumerate(zip(ys, TRAJETORIA)):
+        ultimo = k == len(TRAJETORIA) - 1
+        if k:
+            s.add(f'<line x1="{xt}" y1="{y0 - 22}" x2="{W - 48}" y2="{y0 - 22}" stroke="{BORDA}" stroke-width="1"/>')
+        if ultimo:
+            s.add(f'<circle cx="{xp}" cy="{y0 + 22}" r="7" fill="none" stroke="{VERDE}" stroke-width="2">'
+                  f'<animate attributeName="r" values="7;16" dur="2.2s" repeatCount="indefinite"/>'
+                  f'<animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/></circle>',
+                  f'<circle cx="{xp}" cy="{y0 + 22}" r="7" fill="{VERDE}"/>')
+        else:
+            s.add(f'<circle cx="{xp}" cy="{y0 + 22}" r="6" fill="{CARTAO}" stroke="{VERDE}" stroke-width="2"/>')
+        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .1:.2f}s">',
+              s.texto(xt, y0 + 6, item['quando'], ('grotesk', 500), 15, CINZA),
+              s.texto(xt - 1, y0 + 40, item['titulo'], ('outfit', 700), 28, TEXTO))
+        linhas = quebrar(item['texto'], 'grotesk', 400, 19, W - 48 - xd)
+        assert len(linhas) <= 2, item['titulo']
+        for i, l in enumerate(linhas):
+            s.add(s.texto(xd, y0 + 14 + i * 28, l, ('grotesk', 400), 19, TEXTO_2))
         s.add('</g>')
-    # Setas da sequência: 1 → 2 na linha de cima, 3 → 4 na de baixo, e a virada entre as linhas.
-    for linha in (0, 1):
-        yc = 106 + linha * 214
-        s.add(f'<line x1="600" y1="{yc - 50}" x2="600" y2="{yc + 90}" stroke="{BORDA}" stroke-width="1.5"/>',
-              f'<rect x="586" y="{yc - 14}" width="28" height="28" rx="8" fill="{CARTAO}"/>',
-              s.texto(600, yc + 7, '→', ('grotesk', 500), 22, VERDE, ancora='middle'))
-    s.add(f'<line x1="48" y1="250" x2="{W - 48}" y2="250" stroke="{BORDA}" stroke-width="1.5"/>')
 
     # Esteira: trilho com roletes andando e caixas que viram luz no fim.
-    y_trilho, x_ini, x_fim = 492, 48, 860
+    y_trilho, x_ini, x_fim = 600, 48, 860
     s.add(f'<line x1="{x_ini}" y1="{y_trilho}" x2="{x_fim}" y2="{y_trilho}" stroke="#22302f" stroke-width="2"/>',
           f'<line x1="{x_ini}" y1="{y_trilho + 7}" x2="{x_fim}" y2="{y_trilho + 7}" stroke="{VERDE}" stroke-opacity=".55" '
           f'stroke-width="3" stroke-dasharray="3 27"><animate attributeName="stroke-dashoffset" values="30;0" dur="1s" '
@@ -708,7 +720,7 @@ def trajetoria():
 
 def chamada():
     W, H = 1200, 250
-    s = Svg(W, H, 'Tem um processo travando a sua empresa? Me chama.')
+    s = Svg(W, H, 'Precisa de um sistema para a sua empresa? Me chama no LinkedIn ou por e-mail.')
     s.defs.append(f'<clipPath id="moldura"><rect width="{W}" height="{H}" rx="26"/></clipPath>')
     s.add(f'<g clip-path="url(#moldura)"><rect width="{W}" height="{H}" fill="{FUNDO}"/>')
     # Onda de pontos de luz na base.
@@ -721,8 +733,8 @@ def chamada():
               f'<animate attributeName="cy" values="{";".join(ys)}" dur="6s" repeatCount="indefinite"/></circle>')
     s.add('</g>', f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="26" fill="none" stroke="{BORDA}"/>')
     s.add('<g class="sobe" style="animation-delay:.1s">',
-          s.texto(W / 2, 92, 'Tem um processo travando a sua empresa?', ('outfit', 700), 42, TEXTO, ancora='middle'),
-          s.texto(W / 2, 134, 'Me chama. A gente transforma em sistema.', ('grotesk', 400), 22, TEXTO_2, ancora='middle'),
+          s.texto(W / 2, 92, 'Precisa de um sistema para a sua empresa?', ('outfit', 700), 42, TEXTO, ancora='middle'),
+          s.texto(W / 2, 134, 'Me chama no LinkedIn ou por e-mail. Os links estão aqui embaixo.', ('grotesk', 400), 22, TEXTO_2, ancora='middle'),
           '</g>')
     s.salvar('chamada.svg')
 
@@ -731,9 +743,9 @@ if __name__ == '__main__':
     os.makedirs(SAIDA, exist_ok=True)
     cabecalho()
     for modo in ('escuro', 'claro'):
-        secao('produtos', 'O que eu toco hoje', 'produtos da Digivolution, todos no ar', modo)
-        secao('pessoais', 'Laboratório', 'projetos pessoais', modo)
-        secao('trajetoria', 'De onde eu venho', 'da portaria ao planejamento, do cabo ao sistema', modo)
+        secao('produtos', 'O que eu toco hoje', 'os sistemas da Digivolution', modo)
+        secao('pessoais', 'Projetos pessoais', 'o que eu faço por conta própria', modo)
+        secao('trajetoria', 'De onde eu venho', 'antes da Digivolution', modo)
     trajetoria()
     for k, p in enumerate(PRODUTOS):
         cartao_produto(p, k)
