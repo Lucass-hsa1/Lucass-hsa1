@@ -4,7 +4,7 @@
 
 ### Oi, eu sou o Lucas.
 
-Tenho 25 anos e sou fundador da **[Digivolution](https://digivolutionsolucoes.com.br)**, em Minas Gerais. Pego o que trava o dia a dia de uma empresa, seja atendimento, agenda, pedidos, estoque ou prospecção, e transformo em sistema que roda sozinho. Cuido do caminho inteiro: entendo o problema junto com o cliente, desenho a solução, coloco no ar e acompanho de perto depois. Antes disso, passei cinco anos dentro da indústria, no Grupo Bauminas, entre PCP, PCM, qualidade e chão de fábrica. É de lá que vem o meu jeito de enxergar processo.
+Tenho 25 anos e sou fundador da **[Digivolution](https://digivolutionsolucoes.com.br)**, em Minas Gerais. Pego o que trava o dia a dia de uma empresa, seja atendimento, agenda, pedidos, estoque ou prospecção, e transformo em sistema que roda sozinho. Cuido do caminho inteiro: entendo o problema junto com o cliente, desenho a solução, coloco no ar e acompanho de perto depois. Antes de empreender, fiz o caminho inteiro: comecei na portaria do Grupo Bauminas, fiz o SENAI de aprendizagem industrial, vivi cinco anos de indústria entre PCP, PCM, qualidade e gestão de equipe, e depois fui para redes e suporte de TI. É dessa estrada que vem o meu jeito de enxergar processo.
 
 Uso IA em todas as etapas, do desenvolvimento ao atendimento dentro dos próprios produtos. É assim que consigo manter vários sistemas em produção ao mesmo tempo. Em paralelo, curso Engenharia da Computação.
 
@@ -41,11 +41,11 @@ Uso IA em todas as etapas, do desenvolvimento ao atendimento dentro dos próprio
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/secao-trajetoria-escuro.svg">
-  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho: o chão de fábrica que virou método">
+  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho: da portaria ao planejamento, do cabo ao sistema">
 </picture>
 
 <p align="center">
-  <img src="assets/trajetoria.svg" width="100%" alt="Grupo Bauminas: cinco anos vivendo a indústria por dentro, entre PCP, PCM, qualidade, expedição, normas e o sistema de gestão. Digivolution, 2024 até hoje: fundador, levando esse olhar de operação para cada sistema.">
+  <img src="assets/trajetoria.svg" width="100%" alt="De onde eu venho. Atendimento: um ano na portaria do Grupo Bauminas. Indústria: SENAI de aprendizagem industrial e a operação por dentro, com PCP, PCM, qualidade, expedição, gestão de equipe e DDS. Infraestrutura: redes e suporte de TI na Vip Tecnologia. Fundador: a Digivolution, juntando tudo isso em sistemas.">
 </p>
 
 <br>

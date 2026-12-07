@@ -329,10 +329,60 @@ def cabecalho():
               f'dur="{ciclo}s" begin="{.8 + i * 5}s" repeatCount="indefinite"/></rect></g>')
     s.add('</g>')
 
-    s.add('<g class="sobe" style="animation-delay:.65s">',
-          s.texto(x0, 352, 'Produto  ·  SaaS  ·  IA aplicada  ·  Automação', ('grotesk', 400), 16, CINZA, espaco=.3),
-          '</g>')
+    s.add(f'<g class="sobe" style="animation-delay:.65s">{marcha(s, x0 + 22, 386)}</g>')
     s.salvar('cabecalho.svg')
+
+
+def marcha(s, x_ini, base, espaco=46, altura=78, passo=2.8):
+    """Logo da Digivolution andando: cada bonequinho dá um passo e evolui para o próximo.
+
+    Os seis avançam uma posição por ciclo e trocam de silhueta no meio do passo; o último sai
+    pela direita e um novo entra pela esquerda. O fim do ciclo é igual ao começo, então o loop
+    não tem emenda.
+    """
+    pasta = os.path.join(AQUI, 'logo-evolucao')
+    figs = []
+    for i in range(6):
+        im = Image.open(os.path.join(pasta, f'fig{i}.png'))
+        figs.append(im.size)
+    escala = altura / 362  # 362 = pé da figura mais alta no recorte (3x)
+    for i, (w, h) in enumerate(figs):
+        with open(os.path.join(pasta, f'fig{i}.png'), 'rb') as f:
+            b64 = base64.b64encode(f.read()).decode()
+        s.defs.append(f'<image id="ev{i}" href="data:image/png;base64,{b64}" x="{-w * escala / 2:.1f}" '
+                      f'y="{-362 * escala:.1f}" width="{w * escala:.1f}" height="{h * escala:.1f}"/>')
+
+    def x(slot):
+        return x_ini + slot * espaco
+
+    rep = f'dur="{passo}s" repeatCount="indefinite"'
+    balanco = (f'<animateTransform attributeName="transform" type="translate" '
+               f'values="0 0;0 -2.4;0 0;0 -2.4;0 0" keyTimes="0;.25;.5;.75;1" {rep}/>')
+    partes = [f'<line x1="{x(-0.9):.1f}" y1="{base + 5}" x2="{x(6.1):.1f}" y2="{base + 5}" '
+              f'stroke="{VERDE}" stroke-width="2.5" stroke-linecap="round"/>',
+              f'<line x1="{x(-0.9):.1f}" y1="{base + 5}" x2="{x(6.1):.1f}" y2="{base + 5}" stroke="#ffffff" '
+              f'stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="10 90" opacity=".7">'
+              f'<animate attributeName="stroke-dashoffset" values="10;-100" dur="3.6s" repeatCount="indefinite"/></line>']
+
+    def andarilho(de, para, atual, proxima, op_atual, op_proxima):
+        camadas = ''
+        if atual is not None:
+            camadas += (f'<use href="#ev{atual}" fill="#fff"><animate attributeName="opacity" values="{op_atual}" '
+                        f'keyTimes="0;.42;.58;1" {rep}/></use>')
+        if proxima is not None:
+            camadas += (f'<use href="#ev{proxima}"><animate attributeName="opacity" values="{op_proxima}" '
+                        f'keyTimes="0;.42;.58;1" {rep}/></use>')
+        return (f'<g><animateTransform attributeName="transform" type="translate" '
+                f'values="{x(de):.1f} {base};{x(para):.1f} {base}" {rep}/><g>{balanco}{camadas}</g></g>')
+
+    # Quem entra pela esquerda (macaco surgindo).
+    partes.append(andarilho(-1, 0, None, 0, '', '0;.35;1;1'))
+    # Os cinco do meio: andam uma posição e viram o próximo estágio.
+    for k in range(5):
+        partes.append(andarilho(k, k + 1, k, k + 1, '1;1;0;0', '0;0;1;1'))
+    # O da selfie sai pela direita.
+    partes.append(andarilho(5, 6, 5, None, '1;.8;0;0', ''))
+    return ''.join(partes)
 
 
 def secao(id_, titulo, sub, modo):
@@ -419,40 +469,50 @@ def botao(c, k):
 
 
 TRAJETORIA = [
-    dict(quando='Grupo Bauminas  ·  5 anos de indústria', titulo='Chão de fábrica',
-         texto='Cinco anos vivendo a indústria por dentro: PCP, PCM, qualidade, expedição, normas e o sistema '
-               'de gestão no dia a dia. Ali aprendi a enxergar processo.'),
-    dict(quando='Digivolution  ·  2024 – hoje', titulo='Fundador',
-         texto='Levo esse olhar para cada sistema que construo: primeiro entender como a operação roda de '
-               'verdade, depois automatizar o que trava.'),
+    dict(quando='Grupo Bauminas  ·  portaria', titulo='Atendimento',
+         texto='Comecei na portaria, como terceirizado. Um ano recebendo gente o dia todo me ensinou a ouvir, '
+               'atender bem e resolver na hora.'),
+    dict(quando='SENAI + Grupo Bauminas', titulo='Indústria',
+         texto='Aprendizagem industrial no SENAI e a operação por dentro: PCP, PCM, qualidade e expedição. '
+               'Liderei equipe, planejei a operação, conduzi DDS e apresentei resultados para a gestão.'),
+    dict(quando='Vip Tecnologia  ·  até 2026', titulo='Infraestrutura',
+         texto='Redes, infraestrutura, suporte de TI, manutenção de micros e eletrônica. Aprendi como a '
+               'tecnologia funciona por baixo.'),
+    dict(quando='Digivolution  ·  hoje', titulo='Fundador',
+         texto='Junto tudo isso para construir sistemas que resolvem a operação de verdade, do balcão de '
+               'atendimento ao chão de fábrica.'),
 ]
 
 
 def trajetoria():
-    """Do chão de fábrica ao sistema: caixas numa esteira que viram pontos de luz."""
-    W, H = 1200, 340
-    s = Svg(W, H, 'De onde eu venho: cinco anos de indústria no Grupo Bauminas, hoje fundador da Digivolution')
+    """Da portaria ao sistema: quatro etapas e uma esteira onde as caixas viram pontos de luz."""
+    W, H = 1200, 530
+    s = Svg(W, H, 'De onde eu venho: portaria e indústria no Grupo Bauminas, SENAI, infraestrutura na Vip '
+                  'Tecnologia e hoje fundador da Digivolution')
     rnd = random.Random(500)
-    s.defs.append(f'<clipPath id="moldura"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22"/></clipPath>')
     s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
-          cometa(1, 1, W - 2, H - 2, 22, 14, 2.0, tam=70))
+          cometa(1, 1, W - 2, H - 2, 22, 16, 2.0, tam=60))
 
-    # Dois blocos de texto, com a seta no meio.
-    colunas = [(48, TRAJETORIA[0]), (652, TRAJETORIA[1])]
-    for k, (x, item) in enumerate(colunas):
-        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .15:.2f}s">',
-              f'<rect x="{x}" y="58" width="22" height="2" fill="{VERDE}"/>',
-              s.texto(x + 34, 65, item['quando'], ('grotesk', 500), 16, CINZA),
-              s.texto(x - 2, 112, item['titulo'], ('outfit', 700), 36, TEXTO))
-        for i, linha in enumerate(quebrar(item['texto'], 'grotesk', 400, 19, 500)[:4]):
-            s.add(s.texto(x, 152 + i * 28, linha, ('grotesk', 400), 19, TEXTO_2))
+    celulas = [(48, 0), (652, 0), (48, 1), (652, 1)]
+    for k, ((x, linha), item) in enumerate(zip(celulas, TRAJETORIA)):
+        y0 = 62 + linha * 214
+        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .12:.2f}s">',
+              f'<rect x="{x}" y="{y0 - 7}" width="22" height="2" fill="{VERDE}"/>',
+              s.texto(x + 34, y0, item['quando'], ('grotesk', 500), 16, CINZA),
+              s.texto(x - 2, y0 + 44, item['titulo'], ('outfit', 700), 34, TEXTO))
+        for i, l in enumerate(quebrar(item['texto'], 'grotesk', 400, 19, 500)[:4]):
+            s.add(s.texto(x, y0 + 82 + i * 27, l, ('grotesk', 400), 19, TEXTO_2))
         s.add('</g>')
-    s.add(f'<line x1="600" y1="54" x2="600" y2="206" stroke="{BORDA}" stroke-width="1.5"/>',
-          f'<rect x="586" y="112" width="28" height="28" rx="8" fill="{CARTAO}"/>',
-          s.texto(600, 133, '→', ('grotesk', 500), 22, VERDE, ancora='middle'))
+    # Setas da sequência: 1 → 2 na linha de cima, 3 → 4 na de baixo, e a virada entre as linhas.
+    for linha in (0, 1):
+        yc = 106 + linha * 214
+        s.add(f'<line x1="600" y1="{yc - 50}" x2="600" y2="{yc + 90}" stroke="{BORDA}" stroke-width="1.5"/>',
+              f'<rect x="586" y="{yc - 14}" width="28" height="28" rx="8" fill="{CARTAO}"/>',
+              s.texto(600, yc + 7, '→', ('grotesk', 500), 22, VERDE, ancora='middle'))
+    s.add(f'<line x1="48" y1="250" x2="{W - 48}" y2="250" stroke="{BORDA}" stroke-width="1.5"/>')
 
     # Esteira: trilho com roletes andando e caixas que viram luz no fim.
-    y_trilho, x_ini, x_fim = 292, 48, 860
+    y_trilho, x_ini, x_fim = 492, 48, 860
     s.add(f'<line x1="{x_ini}" y1="{y_trilho}" x2="{x_fim}" y2="{y_trilho}" stroke="#22302f" stroke-width="2"/>',
           f'<line x1="{x_ini}" y1="{y_trilho + 7}" x2="{x_fim}" y2="{y_trilho + 7}" stroke="{VERDE}" stroke-opacity=".55" '
           f'stroke-width="3" stroke-dasharray="3 27"><animate attributeName="stroke-dashoffset" values="30;0" dur="1s" '
@@ -470,10 +530,9 @@ def trajetoria():
               f'stroke="{VERDE}" stroke-opacity=".8" stroke-width="1.5"/>'
               f'<line x1="{larg / 2}" y1="{y_trilho - alt - 3}" x2="{larg / 2}" y2="{y_trilho - alt + 5}" '
               f'stroke="{VERDE}" stroke-opacity=".6" stroke-width="1.2"/></g>')
-    # Onde a esteira acaba, a carga vira ponto de luz subindo.
     for k in range(26):
         x = rnd.uniform(880, 1150)
-        y0 = rnd.uniform(262, 302)
+        y0 = rnd.uniform(y_trilho - 30, y_trilho + 10)
         sobe = rnd.uniform(22, 48)
         dur = rnd.uniform(3.2, 5.5)
         ini = -rnd.uniform(0, dur)
@@ -513,7 +572,7 @@ if __name__ == '__main__':
     for modo in ('escuro', 'claro'):
         secao('produtos', 'O que eu toco hoje', 'produtos da Digivolution, todos no ar', modo)
         secao('pessoais', 'Laboratório', 'projetos pessoais', modo)
-        secao('trajetoria', 'De onde eu venho', 'o chão de fábrica que virou método', modo)
+        secao('trajetoria', 'De onde eu venho', 'da portaria ao planejamento, do cabo ao sistema', modo)
     trajetoria()
     for k, p in enumerate(PRODUTOS):
         cartao_produto(p, k)
