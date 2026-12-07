@@ -419,9 +419,9 @@ def botao(c, k):
 
 
 TRAJETORIA = [
-    dict(quando='Grupo Bauminas  ·  2020 – 2024', titulo='Chão de fábrica',
-         texto='Quase quatro anos na expedição e no recebimento de uma indústria. Ali aprendi processo, '
-               'controle de qualidade, normas, documentação e o sistema de gestão rodando no dia a dia da operação.'),
+    dict(quando='Grupo Bauminas  ·  5 anos de indústria', titulo='Chão de fábrica',
+         texto='Cinco anos vivendo a indústria por dentro: PCP, PCM, qualidade, expedição, normas e o sistema '
+               'de gestão no dia a dia. Ali aprendi a enxergar processo.'),
     dict(quando='Digivolution  ·  2024 – hoje', titulo='Fundador',
          texto='Levo esse olhar para cada sistema que construo: primeiro entender como a operação roda de '
                'verdade, depois automatizar o que trava.'),
@@ -431,7 +431,7 @@ TRAJETORIA = [
 def trajetoria():
     """Do chão de fábrica ao sistema: caixas numa esteira que viram pontos de luz."""
     W, H = 1200, 340
-    s = Svg(W, H, 'De onde eu venho: quase quatro anos no chão de fábrica do Grupo Bauminas, hoje fundador da Digivolution')
+    s = Svg(W, H, 'De onde eu venho: cinco anos de indústria no Grupo Bauminas, hoje fundador da Digivolution')
     rnd = random.Random(500)
     s.defs.append(f'<clipPath id="moldura"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22"/></clipPath>')
     s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
