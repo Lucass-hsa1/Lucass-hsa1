@@ -1,83 +1,117 @@
 #!/usr/bin/env python3
 """Gera as artes animadas do README (assets/*.svg).
 
-Tudo fica embutido em cada SVG (fontes recortadas e logos), porque o GitHub
-mostra o SVG como imagem e imagem não busca nada de fora.
+O perfil conta a trajetória em capítulos, como o portfólio (lucasaraujo-dev.com): cada etapa tem o seu visual,
+com as mesmas cores e fontes do site. Tudo fica embutido em cada SVG (ver base.py).
 
     python3 -I gerador/gerar.py
 """
-import base64
-import io
 import math
 import os
 import random
+import sys
 
-from fontTools import subset
-from fontTools.ttLib import TTFont
-from fontTools.varLib import instancer
-from PIL import Image, ImageChops, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I não põe a pasta do script no caminho
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.dirname(AQUI)
-SAIDA = os.path.join(RAIZ, 'assets')
+from andar import PASSADA, PASSO_CHAO, andarilho, andarilhos, marcha  # noqa: E402
+from base import (AQUI, SAIDA, F, Svg, assinatura, cometa, faiscas, imagem_b64, medir, quebrar,  # noqa: E402
+                  seta)
 
-FONTES = {
-    'outfit': os.path.join(AQUI, 'fontes', 'Outfit.ttf'),
-    'grotesk': os.path.join(AQUI, 'fontes', 'SpaceGrotesk.ttf'),
-}
+# ─── Temas (iguais aos [data-tema] do site) ─────────────────────────────────
 
-# Paleta: um destaque só (o verde-água da Digivolution), sem roxo.
-FUNDO = '#070a0c'
-CARTAO = '#0a0e10'
-BORDA = '#172024'
-VERDE = '#2dd4bf'
-VERDE_CLARO = '#5eead4'
-TEXTO = '#eef4f2'
-TEXTO_2 = '#c3d1ce'
-CINZA = '#7d9692'
+LUCAS = dict(fundo='#0e1117', cartao='#141821', cartao2='#1a1f2a', borda='#232936', borda2='#323a4c',
+             texto='#efe9dd', texto2='#c9c2b4', cinza='#8b8f98', destaque='#f2a33a', destaque2='#f7bd68')
+INDUSTRIA = dict(fundo='#efebe3', cartao='#e8e3d8', cartao2='#ded8ca', borda='#d3ccbe', borda2='#b9b09f',
+                 texto='#1a1814', texto2='#48443c', cinza='#7a7469', destaque='#ff5a1f', destaque2='#ff7a45')
+TI = dict(fundo='#090c0b', cartao='#0e1311', cartao2='#141b18', borda='#1d2723', borda2='#2b3a33',
+          texto='#d8e6dc', texto2='#a6bbad', cinza='#6b8174', destaque='#3ddc84', destaque2='#7cf0ae')
+DIGI = dict(fundo='#070a0c', cartao='#0a0e10', cartao2='#0d1315', borda='#172024', borda2='#22302f',
+            texto='#eef4f2', texto2='#c3d1ce', cinza='#7d9692', destaque='#2dd4bf', destaque2='#5eead4')
+FACULDADE = dict(fundo='#f3f4ef', cartao='#eaece5', cartao2='#e0e3db', borda='#cfd3dc', borda2='#aab1c0',
+                 texto='#14213d', texto2='#3c4760', cinza='#737c91', destaque='#2f4bff', destaque2='#5a70ff')
 
-# ─── Conteúdo ────────────────────────────────────────────────────────────────
+# Fontes de cada tema
+SERIF = F('fraunces', wght=600, opsz=72)       # em 144 o "e" fecha e parece "c" quando o GitHub reduz a arte
+SERIF_IT = F('fraunces-it', wght=600, opsz=72)
+SERIF_PEQ = F('fraunces', wght=600, opsz=36)
+SERIF_PEQ_IT = F('fraunces-it', wght=600, opsz=36)
+SANS = F('figtree', wght=400)
+SANS_MED = F('figtree', wght=500)
+SANS_FORTE = F('figtree', wght=600)
+MONO = F('mono', wght=400)
+MONO_MED = F('mono', wght=500)
+MONO_TIT = F('mono', wght=650)
+PLACA = F('archivo', wght=820, wdth=118)
+ARCHIVO = F('archivo', wght=400, wdth=100)
+ARCHIVO_MED = F('archivo', wght=600, wdth=100)
+OUTFIT = F('outfit', wght=600)
+GROTESK = F('grotesk', wght=400)
+GROTESK_MED = F('grotesk', wght=500)
+BRICOLAGE = F('bricolage', wght=720)
 
-FRASES = [
-    'Faço sistemas para pequenas e médias empresas.',
-    'Comecei no chão de fábrica. Hoje faço software.',
-    'São seis sistemas no ar, todos da Digivolution.',
+SITE = 'https://lucasaraujo-dev.com'
+IMAGENS = os.path.join(AQUI, 'imagens')   # foto e prints copiados do site (public/img, public/sistemas)
+
+# ─── Conteúdo (os mesmos fatos do site, lib/content.ts) ──────────────────────
+
+RESUMO = ('Trabalhei cinco anos na indústria, passei pela TI e hoje faço sistemas. Fundei a Digivolution, estou '
+          'cursando Engenharia da Computação e, fora do trabalho, jogo RPG e cuido do meu homelab.')
+
+CAPITULOS = [
+    ('industria', 'Indústria', 'SENAI e Grupo Bauminas', INDUSTRIA, PLACA),
+    ('ti', 'TI', 'Vip Tecnologia', TI, MONO_TIT),
+    ('digivolution', 'Digivolution', 'Hoje, fundador', DIGI, OUTFIT),
+    ('faculdade', 'Faculdade', 'Engenharia da Computação', FACULDADE, BRICOLAGE),
+    ('projetos', 'Projetos', 'Por conta própria', LUCAS, SERIF_PEQ),
+    ('fora', 'Fora do trabalho', 'Jogos, anime, música', LUCAS, SERIF_PEQ),
 ]
 
-PRODUTOS = [
-    dict(id='probarber', nome='ProBarber Manager', nicho='Barbearias', logo='probarber.png',
-         texto='Agenda, comanda, caixa e comissões da barbearia. O cliente marca horário com a IA no WhatsApp.',
-         site='probarbermanager.com.br'),
-    dict(id='chatz', nome='chatz', nicho='Atendimento', logo='chatz.png',
-         texto='Todas as conversas da empresa numa tela só: WhatsApp, Instagram, Telegram, e-mail e site.',
-         site='ochatz.com.br'),
-    dict(id='catalogo', nome='Catálogo Plus', nicho='Lojas e distribuidores', logo='catalogo.png',
-         texto='Catálogo online com carrinho. O cliente abre o link, monta o pedido e envia, '
-               'sem precisar instalar nada.',
-         site='seucatalogoplus.com.br'),
-    dict(id='automax', nome='AUTOMAX + OTTO', nicho='Automação', logo='automax.png',
-         texto='Automações sob medida e o OTTO, uma IA que recebe os pedidos pelo WhatsApp.',
-         site='oautomax.com.br'),
-    dict(id='goleads', nome='GoLeads', nicho='Prospecção', logo='goleads.png',
-         texto='Encontra empresas por nicho e região e já manda a primeira mensagem pelo WhatsApp.',
-         site='ogoleads.com.br'),
-    dict(id='healthy', nome='Healthy Ecom', nicho='E-commerce', logo='healthy.png',
-         texto='A loja virtual e os marketplaces no mesmo painel, com estoque, pedidos, notas fiscais '
-               'e financeiro.',
-         site='healthy-ecom.digivols.com.br'),
+ETAPAS_INDUSTRIA = [
+    ('SENAI', 'Aprendiz', 'Aprendiz', 'Curso de aprendizagem industrial. Foi o meu primeiro contato com a indústria.'),
+    ('Grupo Bauminas', 'Portaria', '1 ano',
+     'Terceirizado, lidando com o público o dia inteiro. Foi onde eu mais aprendi sobre atendimento.'),
+    ('Grupo Bauminas', 'Operação', '2020 – 2024',
+     'Contratado. Passei por planejamento, manutenção, qualidade e expedição.'),
+]
+AREAS = [
+    ('PCP', 'Planejamento e controle da produção'),
+    ('PCM', 'Planejamento e controle da manutenção'),
+    ('Qualidade', 'Controle de qualidade'),
+    ('Expedição', 'Carregamento e saída do produto'),
+]
+ROTINA = ['Liderava equipe', 'Planejava a operação', 'Conduzia o DDS', 'Apresentava os resultados nas reuniões']
+
+FUNCOES_TI = ['redes e cabeamento', 'infraestrutura', 'suporte técnico', 'manutenção de computadores', 'eletrônica']
+
+SISTEMAS = [
+    ('probarber', 'ProBarber Manager', 'Barbearias', 'probarbermanager.com.br'),
+    ('chatz', 'chatz', 'Atendimento', 'ochatz.com.br'),
+    ('catalogo', 'Catálogo Plus', 'Lojas e distribuidores', 'seucatalogoplus.com.br'),
+    ('automax', 'AUTOMAX + OTTO', 'Automação', 'oautomax.com.br'),
+    ('goleads', 'GoLeads', 'Prospecção', 'ogoleads.com.br'),
+    ('healthy', 'Healthy Ecom', 'E-commerce', 'healthy-ecom.digivols.com.br'),
 ]
 
 PESSOAIS = [
-    dict(id='gambito', nome='Gambito Eterno', tipo='jogo',
-         texto='Um xadrez com cartas e peças diferentes, no estilo roguelike, com um desafio novo todo dia.',
-         site='jogo-xadrez.digivols.com.br'),
-    dict(id='investidor', nome='Investidor', tipo='finanças',
-         texto='Assistente que acompanha a bolsa brasileira e a americana comparando a análise de vários modelos de IA.',
-         site='lucasaraujo-dev.com/investidor'),
-    dict(id='innobyte', nome='InnoByte Shop', tipo='loja',
-         texto='Minha loja de produtos de tecnologia, com gestão própria e catálogo puxado direto dos fornecedores.',
-         site='innobyteshop.com.br'),
+    dict(id='gambito', nome='Gambito Eterno', tipo='Jogo', site='jogo-xadrez.digivols.com.br',
+         texto='Um xadrez com cartas e peças diferentes, no estilo roguelike, com um desafio novo todo dia.'),
+    dict(id='innobyte', nome='InnoByte Shop', tipo='Loja', site='innobyteshop.com.br',
+         texto='Minha loja de produtos de tecnologia, com gestão própria e catálogo puxado direto dos fornecedores.'),
+    dict(id='investidor', nome='Investidor', tipo='Uso pessoal', site=None,
+         texto='Assistente que acompanha a bolsa brasileira e a americana comparando a análise de vários modelos '
+               'de IA. Fica fechado, só eu uso.'),
 ]
+
+GOSTOS = [
+    ('Jogos', 'RPG, soulslike', 'jogo'),
+    ('Anime e mangá', 'anime, mangá', 'tv'),
+    ('Filmes', 'ficção científica, filmes da A24, thriller', 'filme'),
+    ('Música', 'rock, MPB, trilha de jogo', 'musica'),
+    ('Leitura', 'livros, podcast de negócios', 'livro'),
+    ('Homelab', '', 'servidor'),
+]
+FAIXA_GOSTOS = ['RPG', 'soulslike', 'anime', 'mangá', 'ficção científica', 'filmes da A24', 'thriller', 'homelab',
+                'rock', 'MPB', 'trilha de jogo', 'podcast de negócios', 'livros']
 
 CONTATOS = [
     dict(id='linkedin', rotulo='LinkedIn', icone='linkedin'),
@@ -86,534 +120,858 @@ CONTATOS = [
     dict(id='digivolution', rotulo='Digivolution', icone='seta'),
 ]
 
-# ─── Fontes ──────────────────────────────────────────────────────────────────
-
-_inst = {}
+X0, X1 = 72, 1128   # margens de todas as artes (1200 de largura)
 
 
-def _instancia(nome, peso):
-    chave = (nome, peso)
-    if chave not in _inst:
-        f = TTFont(FONTES[nome])
-        _inst[chave] = instancer.instantiateVariableFont(f, {'wght': peso})
-        _inst[chave].recalcTimestamp = False   # sem data de gravação: o mesmo texto gera o mesmo SVG
-    return _inst[chave]
+def anim(atributo, valores, ciclo, tempos=None, discreto=False, inicio=0.0, extra=''):
+    """<animate> em laço. `tempos` em segundos dentro do ciclo (vira keyTimes)."""
+    v = ';'.join(str(x) for x in valores)
+    kt = ''
+    if tempos is not None:
+        kt = ' keyTimes="' + ';'.join(f'{min(1, max(0, t / ciclo)):.4f}' for t in tempos) + '"'
+    modo = ' calcMode="discrete"' if discreto else ''
+    ini = f' begin="{-inicio:.2f}s"' if inicio else ''
+    return (f'<animate attributeName="{atributo}" values="{v}"{kt}{modo} dur="{ciclo}s"{ini} '
+            f'repeatCount="indefinite"{extra}/>')
 
 
-def medir(texto, nome, peso, tam, espaco=0.0):
-    f = _instancia(nome, peso)
-    cmap, hmtx, upm = f.getBestCmap(), f['hmtx'], f['head'].unitsPerEm
-    larg = 0
-    for ch in texto:
-        g = cmap.get(ord(ch), '.notdef')
-        larg += hmtx[g][0]
-    return larg * tam / upm + espaco * len(texto)
-
-
-def quebrar(texto, nome, peso, tam, largura):
-    linhas, atual = [], ''
-    for palavra in texto.split():
-        teste = (atual + ' ' + palavra).strip()
-        if medir(teste, nome, peso, tam) <= largura:
-            atual = teste
-        else:
-            linhas.append(atual)
-            atual = palavra
-    if atual:
-        linhas.append(atual)
-    return linhas
-
-
-def _font_face(familia, nome, peso, chars):
-    buf = io.BytesIO()
-    _instancia(nome, peso).save(buf)
-    buf.seek(0)
-    f = TTFont(buf, recalcTimestamp=False)
-    op = subset.Options()
-    op.layout_features = ['kern', 'liga']
-    op.name_IDs = []
-    op.notdef_outline = True
-    sub = subset.Subsetter(op)
-    sub.populate(text=''.join(sorted(set(chars) | {' '})))
-    sub.subset(f)
-    f.flavor = 'woff2'
-    out = io.BytesIO()
-    f.save(out)
-    b64 = base64.b64encode(out.getvalue()).decode()
-    return (f"@font-face{{font-family:'{familia}';font-weight:{peso};"
-            f"src:url(data:font/woff2;base64,{b64}) format('woff2');}}")
-
-
-def esc(t):
-    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-
-
-def logo_b64(arquivo, lado=112):
-    im = Image.open(os.path.join(AQUI, 'logos', arquivo)).convert('RGBA')
-    im.thumbnail((lado, lado), Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, 'PNG', optimize=True)
-    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
-
-
-# ─── Montador de SVG ─────────────────────────────────────────────────────────
-
-CSS_BASE = """
-.sobe{animation:sobe .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.p1{animation:pisca 4.2s ease-in-out infinite}
-.p2{animation:pisca 5.6s ease-in-out -1.7s infinite}
-.p3{animation:pisca 7.1s ease-in-out -3.1s infinite}
-.p4{animation:pisca 3.4s ease-in-out -.8s infinite}
-@keyframes pisca{0%,100%{opacity:.12}50%{opacity:.85}}
-.cursor{animation:cursor 1s steps(1) infinite}
-@keyframes cursor{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-"""
-
-
-class Svg:
-    FAMILIAS = {('outfit', 700): 'O7', ('outfit', 500): 'O5',
-                ('grotesk', 400): 'G4', ('grotesk', 500): 'G5'}
-
-    def __init__(self, w, h, titulo):
-        self.w, self.h, self.titulo = w, h, titulo
-        self.defs, self.corpo, self.css = [], [], [CSS_BASE]
-        self.usado = {}
-
-    def texto(self, x, y, s, fonte=('outfit', 700), tam=20, cor=TEXTO, extra='', ancora='start', espaco=0):
-        fam = self.FAMILIAS[fonte]
-        self.usado.setdefault(fonte, set()).update(s)
-        ls = f' letter-spacing="{espaco}"' if espaco else ''
-        return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-weight="{fonte[1]}" '
-                f'font-size="{tam}" fill="{cor}" text-anchor="{ancora}"{ls} {extra}>{esc(s)}</text>')
-
-    def add(self, *partes):
-        self.corpo.extend(partes)
-
-    def render(self):
-        faces = [_font_face(self.FAMILIAS[k], k[0], k[1], v) for k, v in self.usado.items()]
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-                f'width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" role="img" '
-                f'aria-label="{esc(self.titulo)}"><title>{esc(self.titulo)}</title>'
-                f'<style>{"".join(faces)}{"".join(self.css)}</style>'
-                f'<defs>{"".join(self.defs)}</defs>{"".join(self.corpo)}</svg>')
-
-    def salvar(self, nome):
-        caminho = os.path.join(SAIDA, nome)
-        with open(caminho, 'w', encoding='utf-8') as f:
-            f.write(self.render())
-        print(f'{nome:34s} {os.path.getsize(caminho) // 1024:4d} KB')
-
-
-def poeira(rnd, n, x0, y0, x1, y1, cor=VERDE_CLARO, rmin=.6, rmax=1.5):
-    """Pontos de luz espalhados que piscam devagar."""
+def parafusos(x, y, w, h, cor, r=3.2, d=9):
     out = []
-    for _ in range(n):
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        r = rnd.uniform(rmin, rmax)
-        c = cor if rnd.random() < .75 else '#ffffff'
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{c}" class="p{rnd.randint(1, 4)}"/>')
+    for cx, cy in ((x + d, y + d), (x + w - d, y + d), (x + d, y + h - d), (x + w - d, y + h - d)):
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{cor}"/>'
+                   f'<path d="M{cx - r * .6:.1f} {cy:.1f}h{r * 1.2:.1f}" stroke="#00000055" stroke-width="1"/>')
     return ''.join(out)
 
 
-def cometa(x, y, w, h, rx, dur, atraso, cor=VERDE, tam=80):
-    """Luz que percorre a borda do cartão."""
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="none" stroke="{cor}" '
-            f'stroke-width="1.6" stroke-linecap="round" pathLength="1000" stroke-dasharray="{tam} {1000 - tam}" opacity=".9">'
-            f'<animate attributeName="stroke-dashoffset" values="1000;0" dur="{dur}s" begin="{-atraso}s" '
-            f'repeatCount="indefinite"/></rect>')
+# ─── 1. Topo ─────────────────────────────────────────────────────────────────
+
+def chip(s, k, x, y, w, h, cap):
+    id_, rotulo, quando, t, fonte = cap
+    claro = t['fundo'] in (INDUSTRIA['fundo'], FACULDADE['fundo'])
+    cid = s.novo_id('chip')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12"/></clipPath>')
+    out = [f'<g class="sobe" style="animation-delay:{1.0 + k * .09:.2f}s">',
+           f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{t["fundo"]}" '
+           f'stroke="{t["borda2"] if not claro else t["borda2"]}" stroke-width="1.2"/>',
+           s.texto(x + 15, y + 32, rotulo, fonte, 17 if fonte != PLACA else 15.5, t['texto'],
+                   espaco=-.02 if fonte in (PLACA, OUTFIT, BRICOLAGE) else 0)]
+    for i, l in enumerate(quebrar(quando, MONO, 11.5, w - 30)):
+        out.append(s.texto(x + 15, y + 54 + i * 15, l, MONO, 11.5, t['cinza']))
+    d = t['destaque']
+    if id_ == 'industria':   # fita zebrada correndo
+        out.append(f'<g clip-path="url(#{cid})"><g>'
+                   f'<animateTransform attributeName="transform" type="translate" values="0 0;-16 0" dur="1.2s" '
+                   f'repeatCount="indefinite"/>'
+                   + ''.join(f'<path d="M{x + i * 16:.1f} {y + h}l8 -8h8l-8 8z" fill="{d if i % 2 else t["texto"]}"/>'
+                             for i in range(-1, int(w / 16) + 3)) + '</g></g>')
+    elif id_ == 'ti':        # dois LEDs
+        out.append(f'<circle cx="{x + w - 30}" cy="{y + 22}" r="3.6" fill="{d}" class="pisca" '
+                   f'style="animation-duration:1.1s"/><circle cx="{x + w - 17}" cy="{y + 22}" r="3.6" fill="#ffb020" '
+                   f'class="pisca" style="animation-duration:.7s;animation-delay:-.3s"/>')
+    elif id_ == 'digivolution':   # o homem da logo andando
+        f = andarilhos()[5]
+        esc_ = 38 / 362
+        s.defs.append(f'<filter id="tinta" x="0" y="0" width="1" height="1"><feFlood flood-color="{d}"/>'
+                      f'<feComposite operator="in" in2="SourceAlpha"/></filter>')
+        out.append(f'<g transform="translate({x + w - 30:.1f} {y + h - 9 - PASSO_CHAO * esc_:.1f}) scale({esc_:.4f})" '
+                   f'filter="url(#tinta)">{andarilho(f, 0)}</g>')
+    elif id_ == 'faculdade':  # cota de desenho técnico
+        out.append(f'<path d="M{x + 15} {y + h - 13}h{w - 30}M{x + 15} {y + h - 18}v10M{x + w - 15} {y + h - 18}v10" '
+                   f'stroke="{d}" stroke-width="1.2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
+                   + anim('stroke-dashoffset', [1, 0, 0, 1], 6, [0, 1.2, 5.4, 6]) + '</path>')
+    else:                     # sublinhado âmbar
+        out.append(f'<rect x="{x + 15}" y="{y + h - 14}" width="40" height="1.5" fill="{d}">'
+                   + anim('width', [8, 40, 8], 3.2 + k * .4) + '</rect>')
+    out.append('</g>')
+    return ''.join(out)
 
 
-# ─── Esfera de pontos com os sistemas em órbita ──────────────────────────────
+def topo():
+    t = LUCAS
+    W, H = 1200, 690
+    s = Svg(W, H, 'Lucas Araújo. ' + RESUMO, fundo=t['fundo'], borda=t['borda'])
+    rnd = random.Random(11)
+    s.add(faiscas(rnd, 70, 0, 0, W, H, t['destaque']))
 
-def holograma(cx, cy, R, n=170, quadros=20, giro=32, inclinacao=18, orbita=True, lado_logo=40, rx_orb=None):
-    partes = []
-    ouro = math.pi * (3 - math.sqrt(5))
-    t = math.radians(inclinacao)
-    for i in range(n):
-        y = 1 - (i / (n - 1)) * 2
-        r = math.sqrt(max(0.0, 1 - y * y))
-        th = ouro * i
-        xs, ys, ops = [], [], []
-        for q in range(quadros + 1):
-            a = th + 2 * math.pi * q / quadros
-            x, z = r * math.cos(a), r * math.sin(a)
-            y2 = y * math.cos(t) - z * math.sin(t)
-            z2 = y * math.sin(t) + z * math.cos(t)
-            xs.append(f'{cx + R * x:.1f}')
-            ys.append(f'{cy - R * y2:.1f}')
-            ops.append(f'{0.08 + 0.85 * ((z2 + 1) / 2) ** 1.7:.2f}')
-        cor = '#ffffff' if i % 9 == 0 else VERDE_CLARO
-        partes.append(
-            f'<circle cx="{xs[0]}" cy="{ys[0]}" r="{2.1 if i % 9 == 0 else 1.8}" fill="{cor}" opacity="{ops[0]}">'
-            f'<animate attributeName="cx" values="{";".join(xs)}" dur="{giro}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="cy" values="{";".join(ys)}" dur="{giro}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="{";".join(ops)}" dur="{giro}s" repeatCount="indefinite"/>'
-            f'</circle>')
-    if not orbita:
-        return ''.join(partes)
+    # assinatura + endereço do site
+    ass, larg = assinatura(s, X0 - 4, 34, 64, t['destaque'], ciclo=11, atraso=.3)
+    s.add(ass, s.texto(X0 + larg + 18, 78, 'lucasaraujo-dev.com', MONO, 15, t['cinza']))
 
-    rxo = rx_orb or R * 1.55
-    ryo = R * 0.42
-    caminho = (f'M {cx + rxo:.1f},{cy:.1f} A {rxo:.1f} {ryo:.1f} 0 1 1 {cx - rxo:.1f},{cy:.1f} '
-               f'A {rxo:.1f} {ryo:.1f} 0 1 1 {cx + rxo:.1f},{cy:.1f}')
-    partes.insert(0, f'<g transform="rotate(-9 {cx} {cy})">'
-                     f'<path d="{caminho}" fill="none" stroke="{VERDE}" stroke-opacity=".28" '
-                     f'stroke-width="1" stroke-dasharray="2 7"/></g>')
-    volta = 42
-    meio = lado_logo / 2
-    logos = []
-    for k, p in enumerate(PRODUTOS):
-        atraso = volta * k / len(PRODUTOS)
-        logos.append(
-            f'<g opacity=".8">'
-            f'<animateMotion path="{caminho}" dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values=".75;1;.75;.22;.75" keyTimes="0;.25;.5;.75;1" '
-            f'dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
-            f'<g><animateTransform attributeName="transform" type="scale" values="1;1.18;1;.72;1" '
-            f'keyTimes="0;.25;.5;.75;1" dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
-            f'<image href="{logo_b64(p["logo"])}" x="{-meio}" y="{-meio}" width="{lado_logo}" '
-            f'height="{lado_logo}" clip-path="url(#cantos)"/></g></g>')
-    partes.append(f'<g transform="rotate(-9 {cx} {cy})">{"".join(logos)}</g>')
-    return ''.join(partes)
+    s.add('<g class="sobe" style="animation-delay:.15s">',
+          s.texto(X0, 164, 'Minas Gerais, Brasil', MONO, 14, t['cinza']), '</g>')
+    s.add('<g class="sobe" style="animation-delay:.3s">',
+          s.texto(X0 - 4, 250, 'Oi, eu sou', SERIF, 92, t['texto'], espaco=-.025),
+          s.linha(X0 - 4, 344, [('o ', SERIF, t['texto']), ('Lucas', SERIF_IT, t['destaque']),
+                                ('.', SERIF, t['texto'])], 92, espaco=-.025), '</g>')
+    corpo, _ = s.paragrafo(X0, 400, RESUMO, SANS, 19.5, t['texto2'], 560, 1.55, max_linhas=4)
+    s.add('<g class="sobe" style="animation-delay:.5s">', corpo, '</g>')
+
+    # retrato no anel
+    cx, cy, r = 905, 268, 176
+    foto, _ = imagem_b64(os.path.join(IMAGENS, 'lucas-recorte.webp'), 460)
+    s.defs.append(f'<clipPath id="rosto"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+                  f'<radialGradient id="luz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["destaque"]}" '
+                  f'stop-opacity=".1"/><stop offset="1" stop-color="{t["destaque"]}" stop-opacity="0"/></radialGradient>')
+    s.add('<g class="aparece" style="animation-delay:.2s">',
+          f'<circle cx="{cx}" cy="{cy}" r="{r + 70}" fill="url(#luz)"/>',
+          f'<circle cx="{cx}" cy="{cy}" r="{r + 22}" fill="none" stroke="{t["borda2"]}" stroke-width="1.5" '
+          f'stroke-dasharray="1.5 7" stroke-linecap="round"/>',
+          f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["cartao"]}"/>',
+          f'<image href="{foto}" x="{cx - 200}" y="{cy - 196}" width="400" height="400" clip-path="url(#rosto)"/>',
+          f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["borda"]}" stroke-width="1.5"/>',
+          f'<g><animateTransform attributeName="transform" type="rotate" values="0 {cx} {cy};360 {cx} {cy}" '
+          f'dur="16s" repeatCount="indefinite"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{r + 36}" fill="none" stroke="{t["destaque"]}" stroke-width="3" '
+          f'stroke-linecap="round" pathLength="100" stroke-dasharray="16 84"/>'
+          f'<circle cx="{cx + r + 36}" cy="{cy}" r="4" fill="{t["destaque2"]}"/></g>',
+          f'<g><animateTransform attributeName="transform" type="rotate" values="360 {cx} {cy};0 {cx} {cy}" '
+          f'dur="27s" repeatCount="indefinite"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{r + 22}" fill="none" stroke="{t["destaque"]}" stroke-width="1.2" '
+          f'stroke-opacity=".6" pathLength="100" stroke-dasharray="5 95"/></g>', '</g>')
+
+    # índice de capítulos, cada um no visual da etapa
+    y = 568
+    s.add('<g class="aparece" style="animation-delay:.9s">',
+          s.texto(X0, y - 16, 'Cada etapa da minha vida tem o seu visual. É só descer.', MONO, 13, t['cinza']), '</g>')
+    gap = 12
+    w = (X1 - X0 - gap * 5) / 6
+    for k, cap in enumerate(CAPITULOS):
+        s.add(chip(s, k, X0 + k * (w + gap), y, w, 92, cap))
+    s.salvar('topo.svg')
 
 
-# ─── Peças ───────────────────────────────────────────────────────────────────
+# ─── 2. Indústria ────────────────────────────────────────────────────────────
 
-def cabecalho():
-    W, H = 1200, 440
-    s = Svg(W, H, 'Lucas Araújo, fundador da Digivolution')
-    rnd = random.Random(7)
-    s.defs.append(f'<clipPath id="cantos"><rect x="-20" y="-20" width="40" height="40" rx="10"/></clipPath>')
-    s.defs.append(f'<clipPath id="moldura"><rect width="{W}" height="{H}" rx="26"/></clipPath>')
-    s.defs.append(
-        '<linearGradient id="varre" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0" gradientTransform="translate(-400 0)">'
-        f'<stop offset="0" stop-color="{VERDE_CLARO}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{VERDE_CLARO}" stop-opacity=".95"/>'
-        f'<stop offset="1" stop-color="{VERDE_CLARO}" stop-opacity="0"/>'
-        '<animateTransform attributeName="gradientTransform" type="translate" values="-220 0;700 0;700 0" '
-        'keyTimes="0;.26;1" dur="8s" begin="1.2s" repeatCount="indefinite"/></linearGradient>')
+def carimbo(s, x, y, texto, cor, atraso, ciclo=12):
+    """Carimbo que bate no cartão, fica e some (em laço)."""
+    tam = 13
+    larg = medir(texto.upper(), ARCHIVO_MED, tam, .06) + 18
+    t0 = atraso
+    return (f'<g transform="translate({x - larg / 2:.1f} {y + 12.5}) rotate(-8)"><g opacity="0">'
+            + anim('opacity', [0, 0, .92, .92, 0, 0], ciclo, [0, t0, t0 + .12, ciclo - 1.4, ciclo - .9, ciclo])
+            + f'<animateTransform attributeName="transform" type="scale" values="1.9;1.9;1;1" '
+              f'keyTimes="0;{t0 / ciclo:.4f};{(t0 + .14) / ciclo:.4f};1" dur="{ciclo}s" repeatCount="indefinite"/>'
+            + f'<rect x="{-larg / 2:.1f}" y="-12.5" width="{larg:.1f}" height="25" rx="3" fill="none" stroke="{cor}" '
+              f'stroke-width="2"/>'
+            + f'<rect x="{-larg / 2 + 3:.1f}" y="-9.5" width="{larg - 6:.1f}" height="19" rx="2" fill="none" '
+              f'stroke="{cor}" stroke-width=".8"/>'
+            + s.texto(0, 4.5, texto.upper(), ARCHIVO_MED, tam, cor, ancora='middle', espaco=.06)
+            + '</g></g>')
 
-    s.add(f'<g clip-path="url(#moldura)"><rect width="{W}" height="{H}" fill="{FUNDO}"/>',
-          poeira(rnd, 70, 0, 0, W, H),
-          poeira(rnd, 60, 700, 30, W - 20, H - 30),
-          holograma(930, 220, 150, n=260),
-          '</g>',
-          f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="26" fill="none" stroke="{BORDA}"/>')
 
-    x0 = 72
-    s.add(f'<g class="sobe" style="animation-delay:.1s">'
-          f'<rect x="{x0}" y="103" width="26" height="2" fill="{VERDE}"/>',
-          s.texto(x0 + 40, 110, 'Fundador da Digivolution  ·  Minas Gerais, Brasil', ('grotesk', 500), 17, CINZA),
-          '</g>')
-    titulo = 'Lucas Araújo'
+def engrenagem(cx, cy, r, dentes, cor, dur, sentido=1, furo=None):
+    pts = []
+    passo = 2 * math.pi / dentes
+    ext = r + 4.5
+    for i in range(dentes):
+        a = i * passo
+        for ang, rr in ((a - passo * .28, r), (a - passo * .17, ext), (a + passo * .17, ext), (a + passo * .28, r)):
+            pts.append(f'{cx + rr * math.cos(ang):.1f},{cy + rr * math.sin(ang):.1f}')
+    ida, volta = ('0', '360') if sentido > 0 else ('360', '0')
+    return (f'<g><animateTransform attributeName="transform" type="rotate" values="{ida} {cx} {cy};{volta} {cx} {cy}" '
+            f'dur="{dur}s" repeatCount="indefinite"/><polygon points="{" ".join(pts)}" fill="{cor}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{furo or r * .38:.1f}" fill="#efebe3"/></g>')
+
+
+def painel_area(s, x, y, w, h, k, sigla, nome, t):
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{t["cartao"]}" stroke="{t["texto"]}" '
+           f'stroke-width="2"/>', parafusos(x, y, w, h, t['borda2'], 2.6, 7),
+           s.texto(x + 18, y + 32, sigla, PLACA, 20, t['texto'], espaco=-.02),
+           s.texto(x + 18, y + 50, nome, ARCHIVO, 12.5, t['cinza']),
+           f'<circle cx="{x + w - 20}" cy="{y + 22}" r="3.4" fill="{t["destaque"]}" class="pisca" '
+           f'style="animation-duration:{1.1 + k * .3:.1f}s"/>']
+    ax, ay, aw, ah = x + 16, y + 62, w - 32, h - 76
+    out.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" rx="2" fill="{t["fundo"]}" '
+               f'stroke="{t["borda"]}"/>')
+    d, tx = t['destaque'], t['texto']
+    if sigla == 'PCP':      # Gantt: barras crescem, a linha de hoje anda
+        barras = [(.04, .3), (.18, .26), (.34, .38), (.1, .22), (.5, .3)]
+        for i, (bx, bw) in enumerate(barras):
+            yy = ay + 9 + i * (ah - 14) / 5
+            out.append(f'<line x1="{ax + 6}" x2="{ax + aw - 6}" y1="{yy + 3.5:.1f}" y2="{yy + 3.5:.1f}" '
+                       f'stroke="{t["borda"]}" stroke-width=".8"/>')
+            L = bw * (aw - 12)
+            out.append(f'<rect x="{ax + 6 + bx * (aw - 12):.1f}" y="{yy:.1f}" width="0" height="7" rx="1.5" '
+                       f'fill="{d if i == 2 else tx}">'
+                       + anim('width', [0, 0, f'{L:.1f}', f'{L:.1f}', 0], 7, [0, .3 + i * .25, 1.2 + i * .25, 6.4, 7])
+                       + '</rect>')
+        out.append(f'<line x1="{ax + 6}" x2="{ax + 6}" y1="{ay + 4}" y2="{ay + ah - 4}" stroke="{d}" stroke-width="1.2" '
+                   f'stroke-dasharray="3 3"><animateTransform attributeName="transform" type="translate" '
+                   f'values="0 0;{aw - 12} 0" dur="7s" repeatCount="indefinite"/></line>')
+    elif sigla == 'PCM':    # engrenagens
+        cy = ay + ah / 2
+        gx, gy = ax + aw / 2 - 18, cy + 4
+        out.append(engrenagem(gx, gy, 19, 12, tx, 7))
+        out.append(engrenagem(gx + 30.5, gy - 16, 11, 7, d, 7 * 7 / 12, -1, 4))
+    elif sigla == 'Qualidade':   # carta de controle se desenhando
+        lims = [ay + 10, ay + ah / 2, ay + ah - 10]
+        for i, yy in enumerate(lims):
+            out.append(f'<line x1="{ax + 6}" x2="{ax + aw - 6}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{d if i != 1 else t["borda2"]}" '
+                       f'stroke-width=".9" stroke-dasharray="{"4 3" if i != 1 else "0"}" opacity=".8"/>')
+        rnd = random.Random(4)
+        pts = [(ax + 10 + i * (aw - 20) / 13, ay + ah / 2 + rnd.uniform(-1, 1) * (ah / 2 - 16)) for i in range(14)]
+        pts[9] = (pts[9][0], ay + 12)   # um ponto encostando no limite
+        dpath = 'M' + ' L'.join(f'{px:.1f} {py:.1f}' for px, py in pts)
+        out.append(f'<path d="{dpath}" fill="none" stroke="{tx}" stroke-width="1.4" stroke-linejoin="round" '
+                   f'pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
+                   + anim('stroke-dashoffset', [1, 0, 0, 1], 7, [0, 2.4, 6.4, 7]) + '</path>')
+        px, py = pts[9]
+        out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.4" fill="{d}" opacity="0">'
+                   + anim('opacity', [0, 0, 1, 1, 0], 7, [0, 1.6, 1.7, 6.4, 7]) + '</circle>')
+    else:                   # expedição: caixas empilhando no palete
+        base = ay + ah - 10
+        px0 = ax + aw / 2 - 33
+        out.append(f'<rect x="{px0 - 4}" y="{base}" width="74" height="5" fill="{tx}"/>'
+                   f'<rect x="{px0}" y="{base + 5}" width="6" height="3" fill="{tx}"/>'
+                   f'<rect x="{px0 + 30}" y="{base + 5}" width="6" height="3" fill="{tx}"/>'
+                   f'<rect x="{px0 + 60}" y="{base + 5}" width="6" height="3" fill="{tx}"/>')
+        caixas = [(0, 0), (22, 0), (44, 0), (11, 1), (33, 1), (22, 2)]
+        for i, (cx_, nivel) in enumerate(caixas):
+            yy = base - 16 - nivel * 16
+            t0 = .4 + i * .55
+            out.append(f'<g opacity="0">' + anim('opacity', [0, 0, 1, 1, 0], 7, [0, t0, t0 + .05, 6.4, 7])
+                       + f'<animateTransform attributeName="transform" type="translate" values="0 -26;0 -26;0 0;0 0" '
+                         f'keyTimes="0;{t0 / 7:.4f};{(t0 + .3) / 7:.4f};1" dur="7s" repeatCount="indefinite"/>'
+                       + f'<rect x="{px0 + cx_:.1f}" y="{yy:.1f}" width="21" height="15.5" rx="1" fill="#d8c39c" '
+                         f'stroke="{tx}" stroke-width="1.1"/><rect x="{px0 + cx_ + 9:.1f}" y="{yy:.1f}" width="3" '
+                         f'height="15.5" fill="{d}"/></g>')
+    return ''.join(out)
+
+
+def esteira(s, x0, x1, y, t, caixas=6, volta=16):
+    d, tx = t['destaque'], t['texto']
+    out = [f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="5" rx="2" fill="{tx}"/>',
+           f'<line x1="{x0 + 4}" x2="{x1 - 4}" y1="{y + 2.5}" y2="{y + 2.5}" stroke="{t["borda2"]}" stroke-width="1.4" '
+           f'stroke-dasharray="6 10"><animate attributeName="stroke-dashoffset" values="16;0" dur=".42s" '
+           f'repeatCount="indefinite"/></line>']
+    n = int((x1 - x0) / 37)
+    for i in range(n + 1):
+        cx = x0 + 8 + i * (x1 - x0 - 16) / n
+        out.append(f'<g><animateTransform attributeName="transform" type="rotate" values="0 {cx:.1f} {y + 16};'
+                   f'360 {cx:.1f} {y + 16}" dur="1.5s" repeatCount="indefinite"/>'
+                   f'<circle cx="{cx:.1f}" cy="{y + 16}" r="8" fill="{t["fundo"]}" stroke="{tx}" stroke-width="1.6"/>'
+                   f'<path d="M{cx - 5.5:.1f} {y + 16}h11M{cx:.1f} {y + 10.5}v11" stroke="{tx}" stroke-width="1.4"/></g>')
+    cid = s.novo_id('est')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x0}" y="{y - 60}" width="{x1 - x0}" height="66"/></clipPath>')
+    out.append(f'<g clip-path="url(#{cid})">')
+    for k in range(caixas):
+        atraso = volta * k / caixas
+        L = 34 if k % 2 else 30
+        out.append(f'<g><animateTransform attributeName="transform" type="translate" values="{x0 - 40} 0;{x1 + 4} 0" '
+                   f'dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
+                   f'<rect x="0" y="{y - L + 2}" width="{L}" height="{L - 2}" rx="1.5" fill="{t["cartao2"]}" '
+                   f'stroke="{tx}" stroke-width="1.6"/>'
+                   f'<rect x="{L / 2 - 3:.1f}" y="{y - L + 2}" width="6" height="{L - 2}" fill="{d}"/>'
+                   f'<path d="M{L * .22:.1f} {y - L * .35:.1f}v-8m-3 3 3-3 3 3" fill="none" stroke="{tx}" '
+                   f'stroke-width="1.2"/></g>')
+    out.append('</g>')
+    return ''.join(out)
+
+
+def industria():
+    t = INDUSTRIA
+    W, H = 1200, 1064
+    s = Svg(W, H, 'Indústria: cinco anos. Comecei no curso de aprendizagem industrial do SENAI, entrei no Grupo '
+                  'Bauminas pela portaria e depois fui contratado para a operação, passando por PCP, PCM, qualidade '
+                  'e expedição.', fundo=t['fundo'], borda=t['borda2'])
+    # pontilhado de papel
+    s.defs.append(f'<pattern id="papel" width="22" height="22" patternUnits="userSpaceOnUse">'
+                  f'<circle cx="2" cy="2" r=".9" fill="{t["borda2"]}" opacity=".55"/></pattern>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#papel)"/>')
+    s.add(f'<path d="M0 0h{W}v10H0z" fill="{t["texto"]}"/>' + ''.join(
+        f'<path d="M{i * 26} 10l13 -10h13l-13 10z" fill="{t["destaque"]}"/>' for i in range(W // 26 + 1)))
+
+    s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'SENAI · Grupo Bauminas', MONO, 14, t['cinza']),
+          s.texto(X0 - 3, 178, 'Cinco anos', PLACA, 78, t['texto'], espaco=-.02),
+          s.linha(X0 - 3, 258, [('de ', PLACA, t['texto']), ('indústria', PLACA, t['destaque']),
+                                 ('.', PLACA, t['texto'])], 78, espaco=-.02), '</g>')
+    corpo, _ = s.paragrafo(X0, 306, 'Comecei no curso de aprendizagem industrial do SENAI, entrei no Grupo Bauminas '
+                                    'pela portaria e depois fui contratado para a operação.',
+                           ARCHIVO, 19, t['texto2'], 640, 1.5, max_linhas=2)
+    s.add('<g class="sobe" style="animation-delay:.25s">', corpo, '</g>')
+
+    # três etapas, cada uma com o seu carimbo
+    gap, y, h = 24, 378, 178
+    w = (X1 - X0 - 2 * gap) / 3
+    for k, (onde, titulo, selo, texto) in enumerate(ETAPAS_INDUSTRIA):
+        x = X0 + k * (w + gap)
+        corpo, _ = s.paragrafo(x + 22, y + 108, texto, ARCHIVO, 16, t['texto2'], w - 44, 1.45, max_linhas=3)
+        s.add(f'<g class="sobe" style="animation-delay:{.35 + k * .12:.2f}s">',
+              f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="4" fill="{t["cartao"]}" stroke="{t["texto"]}" '
+              f'stroke-width="2"/>', parafusos(x, y, w, h, t['borda2']),
+              s.texto(x + 22, y + 36, onde, MONO, 12.5, t['cinza']),
+              s.texto(x + 21, y + 76, titulo, PLACA, 31, t['texto'], espaco=-.02), corpo,
+              carimbo(s, x + w - 20, y + 20, selo, t['destaque'], 1.2 + k * .45), '</g>')
+
+    s.add(esteira(s, X0, X1, 640, t))
+
+    # dentro da fábrica
+    y = 716
+    s.add('<g class="sobe" style="animation-delay:.2s">',
+          s.texto(X0 - 2, y + 30, 'Dentro da', PLACA, 36, t['texto'], espaco=-.02),
+          s.texto(X0 - 2, y + 70, 'fábrica', PLACA, 36, t['texto'], espaco=-.02), '</g>')
+    corpo, n = s.paragrafo(X0, y + 108, 'Na operação passei por quatro áreas. Além do trabalho de cada uma, eu:',
+                           ARCHIVO, 16.5, t['texto2'], 360, 1.45, max_linhas=2)
+    s.add(corpo)
+    ciclo = 9
+    for i, item in enumerate(ROTINA):
+        yy = y + 108 + n * 24 + 26 + i * 38
+        t0 = .5 + i * .6
+        s.add(f'<rect x="{X0}" y="{yy - 15}" width="18" height="18" rx="2" fill="{t["cartao"]}" stroke="{t["texto"]}" '
+              f'stroke-width="1.8"/>',
+              f'<path d="M{X0 + 4} {yy - 6}l4 4.5 7.5 -9" fill="none" stroke="{t["destaque"]}" stroke-width="2.6" '
+              f'stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
+              + anim('stroke-dashoffset', [1, 1, 0, 0, 1], ciclo, [0, t0, t0 + .3, ciclo - .5, ciclo]) + '</path>',
+              s.texto(X0 + 32, yy, item, ARCHIVO, 17, t['texto']))
+
+    xa, gap = 488, 18
+    wa = (X1 - xa - gap) / 2
+    ha = 146
+    for k, (sigla, nome) in enumerate(AREAS):
+        x = xa + (k % 2) * (wa + gap)
+        yy = y + (k // 2) * (ha + gap)
+        s.add(f'<g class="sobe" style="animation-delay:{.3 + k * .1:.2f}s">',
+              painel_area(s, x, yy, wa, ha, k, sigla, nome, t), '</g>')
+    s.salvar('industria.svg')
+
+
+# ─── 3. TI ───────────────────────────────────────────────────────────────────
+
+CORES_CABO = ['#4a7bd0', '#d6b13a', '#8a9aa0', '#c8553d', '#3ddc84', '#4a7bd0', '#d6b13a', '#8a9aa0', '#c8553d']
+LIGACOES = [(1, 0), (3, 2), (6, 3), (8, 5), (11, 6), (14, 8), (17, 9), (20, 10), (22, 11)]
+
+
+def _sorteio(i):
+    x = math.sin(i * 12.9898 + 4.1414) * 43758.5453
+    return x - math.floor(x)
+
+
+def rack(s, t):
+    """Rack com patch panel, switch, roteador e servidor (o mesmo desenho do site, viewBox 520x392)."""
+    c, c2, b2, fu, d, am = t['cartao'], t['cartao2'], t['borda2'], t['fundo'], t['destaque'], '#ffb020'
+    patch = lambda p: 62 + p * 17   # noqa: E731
+    sw = lambda q: 112 + q * 26     # noqa: E731
+    o = []
+    for x in (16, 486):
+        o.append(f'<rect x="{x}" y="8" width="18" height="376" rx="2" fill="{c2}" stroke="{b2}"/>')
+        o += [f'<rect x="{x + 6}" y="{16 + i * 14.8:.1f}" width="6" height="5" rx="1" fill="{fu}"/>' for i in range(25)]
+    o.append(f'<rect x="34" y="24" width="452" height="40" rx="3" fill="{c}" stroke="{b2}"/>')
+    o += [f'<rect x="{patch(p)}" y="39" width="12" height="10" rx="1.5" fill="{fu}" stroke="{b2}" stroke-width=".8"/>'
+          for p in range(24)]
+    o.append(f'<rect x="34" y="74" width="452" height="40" rx="3" fill="{c}" stroke="{b2}"/>')
+    o += [f'<path d="M{70 + i * 76} 80v28h26v-28" fill="none" stroke="{b2}" stroke-width="3"/>' for i in range(6)]
+    o.append(f'<rect x="34" y="124" width="452" height="52" rx="3" fill="{c}" stroke="{b2}"/>'
+             f'<circle cx="48" cy="160" r="2.6" fill="{d}"/>')
+    o.append(s.texto(44, 146, 'SW-01', MONO, 9, t['cinza']))
+    for i in range(24):
+        col, lin = i % 12, i // 12
+        x, y = sw(col), (154 if lin else 136)
+        o.append(f'<rect x="{x}" y="{y}" width="20" height="13" rx="1.5" fill="{fu}" stroke="{b2}" stroke-width=".8"/>')
+        if any(q == col for _, q in LIGACOES) or _sorteio(i) > .45:
+            yl = y + 14.5 if lin else y - 4
+            o.append(f'<rect x="{x + 2}" y="{yl}" width="5" height="2.2" fill="{d}"/>'
+                     f'<rect x="{x + 13}" y="{yl}" width="5" height="2.2" fill="{am}" class="pisca" '
+                     f'style="animation-duration:{.35 + _sorteio(i + 50) * 1.1:.2f}s;'
+                     f'animation-delay:{-_sorteio(i + 99) * 2:.2f}s"/>')
+    o += [f'<rect x="{430 + (i % 2) * 24}" y="{136 if i < 2 else 154}" width="18" height="12" rx="1" fill="{fu}" '
+          f'stroke="{b2}" stroke-width=".8"/>' for i in range(4)]
+    o.append(f'<rect x="34" y="186" width="452" height="38" rx="3" fill="{c}" stroke="{b2}"/>')
+    o += [f'<rect x="{60 + i * 13.6:.1f}" y="196" width="6" height="18" rx="3" fill="{fu}"/>' for i in range(30)]
+    o.append(f'<rect x="34" y="234" width="452" height="40" rx="3" fill="{c}" stroke="{b2}"/>'
+             f'<rect x="46" y="244" width="128" height="20" rx="2" fill="{fu}" stroke="{t["borda"]}"/>')
+    o.append(f'<g>{anim("opacity", [1, .55, 1], 2.4)}' + s.texto(54, 258, 'WAN 1 online', MONO, 10, d) + '</g>')
+    o += [f'<rect x="{360 + i * 30}" y="246" width="22" height="16" rx="1.5" fill="{fu}" stroke="{b2}" '
+          f'stroke-width=".8"/>' for i in range(4)]
+    for i in range(5):
+        cls = (f' class="pisca" style="animation-duration:{.5 + _sorteio(i + 7) * 1.2:.2f}s"' if i % 2 else '')
+        o.append(f'<circle cx="{200 + i * 16}" cy="254" r="2.4" fill="{am if i % 2 else d}"{cls}/>')
+    o.append(f'<rect x="34" y="284" width="452" height="92" rx="3" fill="{c}" stroke="{b2}"/>')
+    for i in range(8):
+        x, y = 48 + (i % 4) * 104, (296 if i < 4 else 334)
+        o.append(f'<rect x="{x}" y="{y}" width="92" height="30" rx="2" fill="{c2}" stroke="{b2}" stroke-width=".8"/>'
+                 f'<rect x="{x + 8}" y="{y + 12}" width="54" height="5" rx="1" fill="{fu}"/>'
+                 f'<circle cx="{x + 80}" cy="{y + 15}" r="2.3" fill="{d}" class="pisca" '
+                 f'style="animation-duration:{.6 + _sorteio(i + 31) * 1.6:.2f}s;animation-delay:{-_sorteio(i + 3):.2f}s"/>')
+    for i, (p, q) in enumerate(LIGACOES):
+        x1, x2 = patch(p) + 6, sw(q) + 10
+        o.append(f'<path id="cabo{i}" d="M{x1} 48 C{x1} 102, {x2} 92, {x2} 140" pathLength="1" fill="none" '
+                 f'stroke="{CORES_CABO[i]}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1" '
+                 f'stroke-dashoffset="1">'
+                 + anim('stroke-dashoffset', [1, 1, 0, 0, 1], 14, [0, .3 + i * .12, .9 + i * .12, 13.3, 14]) + '</path>')
+    for i, c_ in enumerate((0, 3, 5, 7)):
+        o.append(f'<circle r="2.6" fill="{t["texto"]}"><animateMotion dur="{1.4 + i * .35:.2f}s" '
+                 f'begin="{-i * .5:.1f}s" repeatCount="indefinite" keyPoints="{"1;0" if i % 2 else "0;1"}" '
+                 f'keyTimes="0;1" calcMode="linear"><mpath href="#cabo{c_}"/></animateMotion></circle>')
+    return ''.join(o)
+
+
+def terminal(s, x, y, w, h, t, linhas, prompt, titulo, ciclo):
+    tam, lh = 14.5, 22
+    cw = medir('m', MONO, tam)
+    o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{t["cartao"]}" stroke="{t["borda2"]}" '
+         f'stroke-width="1.2"/>', f'<path d="M{x} {y + 34}h{w}" stroke="{t["borda"]}"/>']
+    o += [f'<circle cx="{x + 18 + i * 15}" cy="{y + 17}" r="4.5" fill="{t["borda2"]}"/>' for i in range(3)]
+    o.append(s.texto(x + w / 2, y + 22, titulo, MONO, 12, t['cinza'], ancora='middle'))
+    tempo, yy = 1.0, y + 64
+    fim = ciclo - 1.0
+    for i, (tipo, txt) in enumerate(linhas):
+        base = x + 18
+        if tipo == 'comando':
+            pw = medir(prompt + ' ', MONO, tam)
+            n = len(txt)
+            passo = .07
+            cid = s.novo_id('dig')
+            larg = [0] + [k * cw for k in range(1, n + 1)]
+            tempos = [0, tempo] + [tempo + .25 + k * passo for k in range(1, n + 1)] + [fim, ciclo]
+            valores = [0, 0] + [f'{v:.1f}' for v in larg[1:]] + [f'{larg[-1]:.1f}', 0]
+            s.defs.append(f'<clipPath id="{cid}"><rect x="{base + pw:.1f}" y="{yy - 17}" width="0" height="24">'
+                          + anim('width', valores, ciclo, tempos, discreto=True) + '</rect></clipPath>')
+            o.append(f'<g opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, tempo, fim], discreto=True)
+                     + s.texto(base, yy, prompt, MONO_MED, tam, t['destaque']) + '</g>')
+            o.append(f'<g clip-path="url(#{cid})">' + s.texto(base + pw, yy, txt, MONO, tam, t['texto']) + '</g>')
+            fim_dig = tempo + .25 + n * passo
+            cx = [f'{base + pw + v:.1f}' for v in larg]
+            o.append(f'<rect x="{cx[0]}" y="{yy - 13}" width="{cw * .9:.1f}" height="16" fill="{t["destaque"]}" '
+                     f'opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, tempo, fim_dig + .35], discreto=True)
+                     + anim('x', [cx[0], cx[0]] + cx[1:] + [cx[-1]], ciclo,
+                            [0, tempo] + [tempo + .25 + k * passo for k in range(1, n + 1)] + [ciclo], discreto=True)
+                     + '</rect>')
+            tempo = fim_dig + .45
+        else:
+            o.append(f'<g opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, tempo, fim], discreto=True)
+                     + s.texto(base, yy, txt, MONO, tam, t['texto2']) + '</g>')
+            tempo += .14
+        yy += lh
+    # prompt final com cursor piscando
+    o.append(f'<g opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, tempo, fim], discreto=True)
+             + s.texto(x + 18, yy, prompt, MONO_MED, tam, t['destaque'])
+             + f'<rect x="{x + 18 + medir(prompt + " ", MONO, tam):.1f}" y="{yy - 13}" width="{cw * .9:.1f}" height="16" '
+               f'fill="{t["destaque"]}" class="cursor"/></g>')
+    assert tempo < fim - 2, 'o terminal não cabe no ciclo'
+    assert yy < y + h - 8, 'linhas passam do terminal'
+    return ''.join(o)
+
+
+def ti():
+    t = TI
+    W, H = 1200, 700
+    s = Svg(W, H, 'TI: suporte e redes na Vip Tecnologia, de 2024 a 2026. Redes e cabeamento, infraestrutura, '
+                  'suporte técnico, manutenção de computadores e eletrônica.', fundo=t['fundo'], borda=t['borda2'])
+    s.defs.append(f'<pattern id="grade" width="24" height="24" patternUnits="userSpaceOnUse">'
+                  f'<path d="M24 0H0V24" fill="none" stroke="{t["borda"]}" stroke-width=".6"/></pattern>'
+                  f'<linearGradient id="varre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["destaque"]}" '
+                  f'stop-opacity="0"/><stop offset=".85" stop-color="{t["destaque"]}" stop-opacity=".06"/>'
+                  f'<stop offset="1" stop-color="{t["destaque"]}" stop-opacity="0"/></linearGradient>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#grade)" opacity=".7"/>',
+          f'<rect x="0" y="-120" width="{W}" height="120" fill="url(#varre)">'
+          f'<animateTransform attributeName="transform" type="translate" values="0 0;0 {H + 120}" dur="7s" '
+          f'repeatCount="indefinite"/></rect>')
+    s.add('<g class="sobe" style="animation-delay:.1s">',
+          s.texto(X0, 92, 'Vip Tecnologia · 2024 a 2026', MONO, 14, t['cinza']),
+          s.texto(X0 - 2, 162, 'Suporte e', MONO_TIT, 54, t['texto'], espaco=-.045),
+          s.linha(X0 - 2, 224, [('redes na ', MONO_TIT, t['texto']), ('Vip', MONO_TIT, t['destaque'])], 54, espaco=-.045),
+          s.texto(X0 - 2, 286, 'Tecnologia', MONO_TIT, 54, t['destaque'], espaco=-.045),
+          f'<rect x="{X0 + medir("Tecnologia", MONO_TIT, 54, -.045) + 10:.1f}" y="246" width="26" height="44" '
+          f'fill="{t["destaque"]}" class="cursor"/>', '</g>')
+    linhas = ([('comando', 'cat funcoes.txt')] + [('saida', f) for f in FUNCOES_TI]
+              + [('comando', 'echo $PERIODO'), ('saida', '2024 a 2026'), ('comando', 'logout'),
+                 ('saida', 'conexão encerrada. próxima parada: digivolution')])
     s.add('<g class="sobe" style="animation-delay:.25s">',
-          s.texto(x0 - 3, 212, titulo, ('outfit', 700), 92, TEXTO, espaco=-1.5),
-          s.texto(x0 - 3, 212, titulo, ('outfit', 700), 92, 'url(#varre)', espaco=-1.5),
-          '</g>')
+          terminal(s, X0, 330, 520, 318, t, linhas, 'lucas@vip:~$', 'lucas@vip: ~', 18), '</g>')
+    esc_ = 500 / 520
+    s.add(f'<g class="aparece" style="animation-delay:.3s"><g transform="translate(628 {350 - 392 * esc_ / 2 + 40:.1f}) '
+          f'scale({esc_:.4f})">', rack(s, t), '</g></g>')
+    s.salvar('ti.svg')
 
-    # Frases que se escrevem e se apagam, uma de cada vez.
-    tam, y = 25, 272
-    ciclo = 5.0 * len(FRASES)
-    s.add('<g class="sobe" style="animation-delay:.45s">')
-    for i, frase in enumerate(FRASES):
-        larg = medir(frase, 'grotesk', 400, tam) + 4
-        kt = '0;.11;.28;.32;1'
-        s.defs.append(
-            f'<clipPath id="f{i}"><rect x="{x0}" y="{y - 30}" width="0" height="42">'
-            f'<animate attributeName="width" values="0;{larg:.1f};{larg:.1f};0;0" keyTimes="{kt}" '
-            f'dur="{ciclo}s" begin="{.8 + i * 5}s" repeatCount="indefinite"/></rect></clipPath>')
-        s.add(f'<g clip-path="url(#f{i})">', s.texto(x0, y, frase, ('grotesk', 400), tam, TEXTO_2), '</g>',
-              f'<g opacity="0"><animate attributeName="opacity" values="1;0" keyTimes="0;.32" calcMode="discrete" '
-              f'dur="{ciclo}s" begin="{.8 + i * 5}s" repeatCount="indefinite"/>'
-              f'<rect x="{x0}" y="{y - 22}" width="2.5" height="28" fill="{VERDE}" class="cursor">'
-              f'<animate attributeName="x" values="{x0};{x0 + larg:.1f};{x0 + larg:.1f};{x0};{x0}" keyTimes="{kt}" '
-              f'dur="{ciclo}s" begin="{.8 + i * 5}s" repeatCount="indefinite"/></rect></g>')
+
+# ─── 4. Digivolution ─────────────────────────────────────────────────────────
+
+def digivolution():
+    t = DIGI
+    W, H = 1200, 880
+    s = Svg(W, H, 'Hoje, fundador da Digivolution. A gente cria e mantém sistemas de atendimento, gestão e automação '
+                  'para pequenas e médias empresas: ProBarber Manager, chatz, Catálogo Plus, AUTOMAX + OTTO, GoLeads '
+                  'e Healthy Ecom.', fundo=t['fundo'], borda=t['borda'])
+    rnd = random.Random(7)
+    for _ in range(90):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        dur = rnd.uniform(3.4, 7.1)
+        s.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.6, 1.5):.2f}" '
+              f'fill="{t["destaque2"] if rnd.random() < .75 else "#fff"}">'
+              + anim('opacity', [.12, .85, .12], round(dur, 1), inicio=rnd.uniform(0, dur)) + '</circle>')
+    s.defs.append(f'<radialGradient id="halo" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="{t["destaque"]}" '
+                  f'stop-opacity=".16"/><stop offset="1" stop-color="{t["destaque"]}" stop-opacity="0"/></radialGradient>')
+    s.add(f'<rect width="{W}" height="420" fill="url(#halo)"/>')
+    s.add('<g class="aparece">', marcha(s, 600 - 2.5 * 60, 146, espaco=60, altura=86, cor=t['destaque']), '</g>')
+    s.add('<g class="sobe" style="animation-delay:.2s">',
+          s.texto(600, 238, 'Hoje, fundador da', OUTFIT, 66, t['texto'], ancora='middle', espaco=-.035),
+          s.texto(600, 310, 'Digivolution.', OUTFIT, 66, t['destaque'], ancora='middle', espaco=-.035), '</g>')
+    corpo, n = s.paragrafo(600, 362, 'A gente cria e mantém sistemas de atendimento, gestão e automação para pequenas '
+                                     'e médias empresas. Eu fico em todas as etapas, da primeira conversa com o cliente '
+                                     'até depois que o sistema está rodando.',
+                           GROTESK, 19, t['texto2'], 760, 1.5, ancora='middle', max_linhas=3)
+    s.add('<g class="sobe" style="animation-delay:.3s">', corpo, '</g>')
+
+    gap, y0, h = 20, 362 + n * 28.5 + 34, 124
+    w = (X1 - X0 - 2 * gap) / 3
+    for k, (id_, nome, nicho, site) in enumerate(SISTEMAS):
+        x = X0 + (k % 3) * (w + gap)
+        y = y0 + (k // 3) * (h + gap)
+        logo, _ = imagem_b64(os.path.join(AQUI, 'logos', f'{id_}.png'), 112, 'PNG')
+        cid = s.novo_id('lg')
+        s.defs.append(f'<clipPath id="{cid}"><rect x="{x + 22:.1f}" y="{y + 22}" width="54" height="54" rx="13"/></clipPath>')
+        s.add(f'<g class="sobe" style="animation-delay:{.35 + k * .07:.2f}s">',
+              f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="16" fill="{t["cartao"]}" '
+              f'stroke="{t["borda"]}" stroke-width="1.4"/>',
+              cometa(round(x, 1), round(y, 1), round(w, 1), h, 16, 9, k * 1.5, t['destaque'], tam=70),
+              f'<image href="{logo}" x="{x + 22:.1f}" y="{y + 22}" width="54" height="54" clip-path="url(#{cid})"/>',
+              s.texto(x + 92, y + 46, nome, OUTFIT, 23, t['texto'], espaco=-.02),
+              s.texto(x + 92, y + 70, nicho, MONO, 12.5, t['destaque']),
+              s.texto(x + 22, y + 104, site, GROTESK, 13.5, t['cinza']),
+              seta(x + 30 + medir(site, GROTESK, 13.5), y + 103, t['cinza'], 7, 1.4), '</g>')
+    ys = y0 + 2 * h + gap + 46
+    corpo, _ = s.paragrafo(600, ys, 'Os sistemas são em TypeScript, quase todos com Next.js, Prisma e PostgreSQL, e '
+                                    'rodam em dois servidores que eu mesmo administro.',
+                           GROTESK, 16, t['cinza'], 900, 1.5, ancora='middle', max_linhas=2)
+    s.add(corpo)
+    assert ys + 40 < H, ys
+    s.salvar('digivolution.svg')
+
+
+# ─── 5. Faculdade ────────────────────────────────────────────────────────────
+
+def meio_somador(s, t, ox, oy):
+    """O meio somador do site (viewBox 560x330), passando sozinho pelas quatro combinações."""
+    passo = 2.2
+    ciclo = passo * 4
+    comb = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    tempos = [i * passo for i in range(4)] + [ciclo]
+    d, tx, c = t['destaque'], t['texto'], t['cartao']
+
+    def por_estado(f):
+        v = [f(a, b) for a, b in comb]
+        return anim_d(v + v[-1:])
+
+    def anim_d(valores, attr='opacity'):
+        return anim(attr, valores, ciclo, tempos, discreto=True)
+
+    o = [f'<g transform="translate({ox} {oy})">']
+    # cotas
+    for dd, tx_, txt, anc in (('M226 26h96M226 20v12M322 20v12', (274, 16), 'XOR', 'middle'),
+                              ('M538 96v138M532 96h12M532 234h12', (530, 170), '2 saídas', 'end'),
+                              ('M226 306h96M226 300v12M322 300v12', (274, 326), 'AND', 'middle')):
+        o.append(f'<path d="{dd}" fill="none" stroke="{t["cinza"]}" stroke-width="1"/>')
+        o.append(s.texto(tx_[0], tx_[1], txt, MONO, 11, t['cinza'], ancora=anc))
+    fios = [('M92 96H170V82H232', 'a'), ('M170 96V232H232', 'a'), ('M92 250H150V114H232', 'b'),
+            ('M150 250V264H232', 'b'), ('M322 98H460', 's'), ('M312 248H460', 'c')]
+    val = {'a': lambda a, b: a, 'b': lambda a, b: b, 's': lambda a, b: a ^ b, 'c': lambda a, b: a & b}
+    for dd, q in fios:
+        o.append(f'<path d="{dd}" fill="none" stroke="{tx}" stroke-width="2" stroke-linejoin="round"/>')
+        o.append(f'<path d="{dd}" fill="none" stroke="{d}" stroke-width="3" stroke-linejoin="round" '
+                 f'stroke-dasharray="10 6" opacity="0">{por_estado(val[q])}'
+                 f'<animate attributeName="stroke-dashoffset" values="16;0" dur=".6s" repeatCount="indefinite"/></path>')
+    for cx, cy, q in ((170, 96, 'a'), (150, 250, 'b')):
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{tx}">'
+                 + anim_d([d if val[q](a, b) else tx for a, b in comb] + [d if val[q](1, 1) else tx], 'fill')
+                 + '</circle>')
+    o.append(f'<path d="M226 72Q248 98 226 124" fill="{"none"}" stroke="{tx}" stroke-width="2.2"/>'
+             f'<path d="M236 72Q290 72 322 98Q290 124 236 124Q258 98 236 72Z" fill="{t["fundo"]}" stroke="{tx}" '
+             f'stroke-width="2.2"/>'
+             f'<path d="M232 222H286A26 26 0 0 1 286 274H232Z" fill="{t["fundo"]}" stroke="{tx}" stroke-width="2.2"/>')
+    for cy, q, rot in ((98, 's', 'soma'), (248, 'c', 'vai-um')):
+        o.append(f'<circle cx="478" cy="{cy}" r="16" fill="{t["fundo"]}" stroke="{tx}" stroke-width="2">'
+                 + anim_d([d if val[q](a, b) else t['fundo'] for a, b in comb] + [d], 'fill')
+                 + anim_d([d if val[q](a, b) else tx for a, b in comb] + [d], 'stroke') + '</circle>')
+        for bit in (0, 1):
+            o.append(f'<g opacity="0">{por_estado(lambda a, b, q=q, bit=bit: 1 if val[q](a, b) == bit else 0)}'
+                     + s.texto(478, cy + 4.5, str(bit), MONO_MED, 13, '#ffffff' if bit else tx, ancora='middle')
+                     + '</g>')
+        o.append(s.texto(478, cy + 36, rot, MONO, 11, t['texto2'], ancora='middle'))
+    for q, y in (('a', 96), ('b', 250)):
+        o.append(f'<rect x="30" y="{y - 20}" width="62" height="40" rx="20" fill="{c}" stroke="{tx}" stroke-width="2">'
+                 + anim_d([d if val[q](a, b) else c for a, b in comb] + [d], 'fill')
+                 + anim_d([d if val[q](a, b) else tx for a, b in comb] + [d], 'stroke') + '</rect>')
+        o.append(f'<circle cx="50" cy="{y}" r="14" fill="#ffffff" stroke="{tx}" stroke-width="1.5">'
+                 + anim_d([72 if val[q](a, b) else 50 for a, b in comb] + [72], 'cx') + '</circle>')
+        o.append(s.texto(14, y + 6, q.upper(), BRICOLAGE, 19, tx, ancora='middle'))
+    o.append('</g>')
+
+    # tabela-verdade com a linha atual marcada
+    tx0, ty0, cw, rh = ox + 40, oy + 372, 66, 28
+    cols = ['A', 'B', 'soma', 'vai-um']
+    o.append(f'<rect x="{tx0}" y="{ty0}" width="{cw * 4}" height="{rh * 5}" fill="#ffffff" stroke="{tx}" stroke-width="1.5"/>')
+    o.append(f'<rect x="{tx0}" y="{ty0 + rh}" width="{cw * 4}" height="{rh}" fill="{d}">'
+             + anim_d([ty0 + rh * (i + 1) for i in range(4)] + [ty0 + rh * 4], 'y') + '</rect>')
+    for j, col in enumerate(cols):
+        o.append(s.texto(tx0 + cw * j + cw / 2, ty0 + 19, col, MONO, 12, t['cinza'], ancora='middle'))
+    for i, (a, b) in enumerate(comb):
+        yy = ty0 + rh * (i + 1)
+        o.append(f'<path d="M{tx0} {yy}h{cw * 4}" stroke="{t["borda2"]}"/>')
+        for j, v in enumerate((a, b, a ^ b, a & b)):
+            for cor, vis in ((tx, [0 if k == i else 1 for k in range(4)]), ('#ffffff', [1 if k == i else 0 for k in range(4)])):
+                o.append(f'<g>{anim_d(vis + vis[-1:])}'
+                         + s.texto(tx0 + cw * j + cw / 2, yy + 19, str(v), MONO_MED, 13, cor, ancora='middle') + '</g>')
+    for j in range(1, 4):
+        o.append(f'<path d="M{tx0 + cw * j} {ty0}v{rh * 5}" stroke="{t["borda2"]}"/>')
+    corpo, _ = s.paragrafo(tx0 + cw * 4 + 28, ty0 + 18, 'Um meio somador soma dois bits. É uma das primeiras peças de '
+                                                        'um processador, e passa aqui pelas quatro combinações de A e B.',
+                           SANS, 15, t['texto2'], 210, 1.5, max_linhas=6)
+    o.append(corpo)
+    return ''.join(o)
+
+
+def faculdade():
+    t = FACULDADE
+    W, H = 1200, 760
+    s = Svg(W, H, 'Faculdade: estou cursando Engenharia da Computação, junto com o trabalho na Digivolution.',
+            fundo=t['fundo'], borda=t['borda2'])
+    s.defs.append(f'<pattern id="mm" width="12" height="12" patternUnits="userSpaceOnUse">'
+                  f'<path d="M12 0H0V12" fill="none" stroke="{t["borda"]}" stroke-width=".5"/></pattern>'
+                  f'<pattern id="cm" width="60" height="60" patternUnits="userSpaceOnUse">'
+                  f'<path d="M60 0H0V60" fill="none" stroke="{t["borda2"]}" stroke-width=".7"/></pattern>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#mm)" opacity=".55"/>',
+          f'<rect width="{W}" height="{H}" fill="url(#cm)" opacity=".45"/>')
+    # moldura da prancha
+    m = 30
+    s.add(f'<rect x="{m}" y="{m}" width="{W - 2 * m}" height="{H - 2 * m}" fill="none" stroke="{t["texto"]}" '
+          f'stroke-width="1.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
+          f'<animate attributeName="stroke-dashoffset" values="1;0" dur="2.2s" fill="freeze"/></rect>',
+          f'<rect x="{m + 7}" y="{m + 7}" width="{W - 2 * m - 14}" height="{H - 2 * m - 14}" fill="none" '
+          f'stroke="{t["texto"]}" stroke-width=".6" opacity=".7"/>')
+    for cx, cy, sx, sy in ((14, 14, 1, 1), (W - 14, 14, -1, 1), (14, H - 14, 1, -1), (W - 14, H - 14, -1, -1)):
+        s.add(f'<path d="M{cx} {cy + sy * 22}V{cy}H{cx + sx * 22}" fill="none" stroke="{t["destaque"]}" stroke-width="2"/>')
+
+    x = 92
+    s.add('<g class="sobe" style="animation-delay:.15s">', s.texto(x, 142, 'Estudando agora', MONO, 14, t['cinza']))
+    for i, (txt, cor) in enumerate((('Estou', t['texto']), ('cursando', t['texto']), ('Engenharia da', t['destaque']))):
+        s.add(s.texto(x - 3, 218 + i * 64, txt, BRICOLAGE, 66, cor, espaco=-.04))
+    s.add(s.linha(x - 3, 410, [('Computação', BRICOLAGE, t['destaque']), ('.', BRICOLAGE, t['texto'])], 66, espaco=-.04),
+          '</g>')
+    s.add('<g class="sobe" style="animation-delay:.3s">',
+          s.texto(x, 462, 'Faço o curso junto com o trabalho na Digivolution.', SANS, 18, t['texto2']), '</g>')
+    # legenda (o carimbo da folha)
+    linhas = [('Aluno', 'Lucas Araújo'), ('Curso', 'Engenharia da Computação'), ('Situação', 'cursando'),
+              ('Folha', f'4 de {len(CAPITULOS)}')]
+    ly, rh, wk, wl = 530, 34, 104, 424
+    s.add('<g class="sobe" style="animation-delay:.45s">',
+          f'<rect x="{x}" y="{ly}" width="{wl}" height="{rh * len(linhas)}" fill="#ffffff" stroke="{t["texto"]}" '
+          f'stroke-width="1.6"/>', f'<path d="M{x + wk} {ly}v{rh * len(linhas)}" stroke="{t["texto"]}" stroke-width=".8"/>')
+    for i, (k, v) in enumerate(linhas):
+        yy = ly + rh * i
+        if i:
+            s.add(f'<path d="M{x} {yy}h{wl}" stroke="{t["texto"]}" stroke-width=".8" opacity=".6"/>')
+        s.add(s.texto(x + 14, yy + 22, k, MONO, 12, t['cinza']), s.texto(x + wk + 14, yy + 22.5, v, SANS_MED, 15, t['texto']))
     s.add('</g>')
-
-    s.add(f'<g class="sobe" style="animation-delay:.65s">{marcha(s, x0 + 22, 386)}</g>')
-    s.salvar('cabecalho.svg')
-
-
-# ─── Logo andando ────────────────────────────────────────────────────────────
-#
-# As seis silhuetas da logo andam de verdade. Nos bípedes o tronco da logo fica e as pernas
-# (e o braço solto) viram membros articulados: quadril, joelho e tornozelo, ombro e cotovelo,
-# cada junta com o seu ângulo animado. No macaco as próprias patas da logo são recortadas e
-# giram no quadril e no ombro, como recorte de papel. Coordenadas no recorte 3x da logo.
-
-PASSO_CHAO = 358     # linha do chão no recorte 3x
-AMOSTRAS = 32        # quadros-chave por ciclo de passada
-PASSADA = 1.1        # segundos por ciclo (dois passos)
-
-# Ciclo de uma perna em 8 fases: (coxa à frente°, flexão do joelho°, pé: ponta para baixo +°).
-# contato · carga · apoio · impulso · perna atrás · sobe · cruza · estica
-CICLO_PERNA = [(24, 4, -14), (14, 16, 0), (2, 8, 0), (-12, 4, 6), (-22, 10, 26), (-12, 44, 22), (8, 60, 6),
-               (22, 24, -10)]
+    s.add('<g class="aparece" style="animation-delay:.35s">', meio_somador(s, t, 600, 96), '</g>')
+    s.salvar('faculdade.svg')
 
 
-def _suave(chaves, fase):
-    """Catmull-Rom periódico: AMOSTRAS valores a partir das chaves, começando em `fase`."""
-    k, out = len(chaves), []
-    for j in range(AMOSTRAS):
-        u = (j / AMOSTRAS + fase) % 1 * k
-        i, t = int(u), u - int(u)
-        p0, p1, p2, p3 = (chaves[(i + d) % k] for d in (-1, 0, 1, 2))
-        out.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
-                         + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    return out
+# ─── 6. Projetos pessoais ────────────────────────────────────────────────────
+
+def janela(s, x, y, w, h, t, href, img_h):
+    """Print do projeto numa janela de navegador."""
+    cid = s.novo_id('jan')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y + 30}" width="{w}" height="{h - 30}" rx="0"/></clipPath>'
+                  f'<linearGradient id="{cid}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+                  f'<stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
+                  f'</linearGradient>')
+    o = [f'<rect x="{x - 1}" y="{y - 1}" width="{w + 2}" height="{h + 2}" rx="12" fill="{t["cartao2"]}" '
+         f'stroke="{t["borda2"]}" stroke-width="1.4"/>']
+    o += [f'<circle cx="{x + 18 + i * 14}" cy="{y + 15}" r="4.2" fill="{t["borda2"]}"/>' for i in range(3)]
+    o.append(f'<g clip-path="url(#{cid})"><image href="{href}" x="{x}" y="{y + 30}" width="{w}" height="{img_h:.1f}"/>'
+             f'<rect x="{x - 260}" y="{y + 30}" width="200" height="{h}" fill="url(#{cid}b)" transform="skewX(-14)">'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;{w + 600} 0;{w + 600} 0" '
+             f'keyTimes="0;.35;1" dur="9s" repeatCount="indefinite" additive="sum"/></rect></g>')
+    return ''.join(o)
 
 
-def _girar(x, y, graus):
-    a = math.radians(graus)
-    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+def velas(s, x, y, w, h, t):
+    o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{t["cartao"]}" stroke="{t["borda2"]}" '
+         f'stroke-width="1.4"/>']
+    # selo "sem acesso público" com cadeado
+    sw = medir('sem acesso público', MONO, 12) + 40
+    o.append(f'<rect x="{x + w - sw - 16:.1f}" y="{y + 16}" width="{sw:.1f}" height="26" rx="13" fill="none" '
+             f'stroke="{t["borda2"]}"/>'
+             f'<path d="M{x + w - sw:.1f} {y + 32}h9v-6h-9z M{x + w - sw + 1.5:.1f} {y + 26}v-2.5a3 3 0 0 1 6 0v2.5" '
+             f'fill="none" stroke="{t["cinza"]}" stroke-width="1.3"/>')
+    o.append(s.texto(x + w - sw + 16, y + 33.5, 'sem acesso público', MONO, 12, t['cinza']))
+    dados = [(40, 52, 30, 60), (52, 46, 40, 58), (46, 58, 42, 64), (58, 55, 50, 66), (55, 66, 52, 72), (66, 62, 58, 70),
+             (62, 74, 60, 80), (74, 70, 66, 78), (70, 82, 68, 88), (82, 79, 74, 86), (79, 90, 76, 96), (90, 98, 86, 104),
+             (98, 94, 90, 102), (94, 104, 92, 110)]
+    gx, gy, gw, gh = x + 30, y + 60, w - 60, h - 84
+    for g in (30, 60, 90):
+        yy = gy + gh - g / 115 * gh
+        o.append(f'<line x1="{gx}" x2="{gx + gw}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{t["borda"]}" stroke-dasharray="2 3"/>')
+    ciclo = 9
+    passo = gw / len(dados)
+    for i, (a, f, mn, mx) in enumerate(dados):
+        cx = gx + passo * (i + .5)
+        Y = lambda v: gy + gh - v / 115 * gh   # noqa: E731
+        sobe = f >= a
+        cor = t['destaque'] if sobe else t['cinza']
+        t0 = .3 + i * .16
+        topo, alt = Y(max(a, f)), max(2.5, abs(Y(a) - Y(f)))
+        o.append(f'<g opacity="0">' + anim('opacity', [0, 0, 1, 1, 0], ciclo, [0, t0, t0 + .2, ciclo - .6, ciclo])
+                 + f'<line x1="{cx:.1f}" x2="{cx:.1f}" y1="{Y(mx):.1f}" y2="{Y(mn):.1f}" stroke="{cor}" stroke-width="1.4"/>'
+                 + f'<rect x="{cx - 5.5:.1f}" y="{topo:.1f}" width="11" height="{alt:.1f}" rx="1.2" fill="{cor}"/></g>')
+    return ''.join(o)
 
 
-def _anima(tipo, valores, inicio):
-    v = ';'.join(valores + valores[:1])
-    return (f'<animateTransform attributeName="transform" type="{tipo}" values="{v}" dur="{PASSADA}s" '
-            f'begin="{inicio}" repeatCount="indefinite"/>')
-
-
-def _gira(angulos, inicio):
-    return _anima('rotate', [f'{a:.1f}' for a in angulos], inicio)
-
-
-def _capsula(L, w0, w1):
-    r0, r1 = w0 / 2, w1 / 2
-    return (f'M{-r0:.1f} 0A{r0:.1f} {r0:.1f} 0 0 1 {r0:.1f} 0L{r1:.1f} {L:.1f}'
-            f'A{r1:.1f} {r1:.1f} 0 0 1 {-r1:.1f} {L:.1f}Z')
-
-
-def _pe(F, r):
-    pts = [(-r * .95, -r * .7), (r * .5, -r * .95), (F * .78, -r * .45), (F, r * .1), (F * .97, r * .8),
-           (-r * 1.1, r * .8)]
-    return 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'Z'
-
-
-def _png(alpha):
-    buf = io.BytesIO()
-    Image.merge('LA', (Image.new('L', alpha.size, 255), alpha)).save(buf, 'PNG', optimize=True)
-    return base64.b64encode(buf.getvalue()).decode()
-
-
-def _poligonos(tam, polis, recorte_y=None):
-    m = Image.new('L', tam, 0)
-    d = ImageDraw.Draw(m)
-    for p in polis:
-        d.polygon(p, fill=255)
-    if recorte_y is not None:
-        d.rectangle([0, 0, tam[0], recorte_y - 1], fill=0)
-    return m
-
-
-class _Membro:
-    """Dois segmentos (coxa e canela, ou braço e antebraço) e, nas pernas, o pé."""
-
-    def __init__(self, raiz, L1, L2, larg, a1, a2, a3=None, F=0, longe=False):
-        self.raiz, self.L1, self.L2, self.larg = raiz, L1, L2, larg
-        self.a1, self.a2, self.a3, self.F, self.longe = a1, a2, a3, F, longe
-
-    def ponto_baixo(self, j):
-        """Altura do ponto mais baixo da sola na amostra j (relativa ao quadril)."""
-        a1, a2, r = self.a1[j], self.a2[j], self.larg[2] / 2
-        y = _girar(0, self.L1, a1)[1] + _girar(0, self.L2, a1 + a2)[1]
-        return max(y + _girar(px, r * .8, a1 + a2 + self.a3[j])[1] for px in (-r * 1.1, self.F * .97))
-
-    def svg(self, cor, inicio):
-        w0, w1, w2 = self.larg
-        ponta = ''
-        if self.a3 is not None:
-            ponta = (f'<g transform="translate(0 {self.L2:.1f})"><g>{_gira(self.a3, inicio)}'
-                     f'<path d="{_pe(self.F, w2 / 2)}" fill="{cor}" stroke="{cor}" stroke-width="3" '
-                     f'stroke-linejoin="round"/></g></g>')
-        return (f'<g transform="translate({self.raiz[0]} {self.raiz[1]})"><g>{_gira(self.a1, inicio)}'
-                f'<path d="{_capsula(self.L1, w0, w1)}" fill="{cor}"/>'
-                f'<g transform="translate(0 {self.L1:.1f})"><g>{_gira(self.a2, inicio)}'
-                f'<path d="{_capsula(self.L2, w1, w2)}" fill="{cor}"/>{ponta}</g></g></g></g>')
-
-
-def _perna(raiz, Lt, larg, fase, base, amp):
-    coxa, joelho, pe = (_suave([c[n] for c in CICLO_PERNA], fase) for n in range(3))
-    a1 = [-(base[0] + amp * x) for x in coxa]           # SVG gira no sentido horário: à frente é negativo
-    a2 = [base[1] + amp * x for x in joelho]
-    a3 = [p - (q + r) for p, q, r in zip(pe, a1, a2)]   # o pé guarda o ângulo absoluto (fica plano no chão)
-    return _Membro(raiz, Lt * .5, Lt * .5, larg, a1, a2, a3, F=Lt * .36, longe=fase == .5)
-
-
-def _braco(raiz, L, fase, base, amp):
-    frente = [base - amp * x for x in _suave([c[0] for c in CICLO_PERNA], fase)]   # oposto à perna do lado
-    a1 = [-x for x in frente]
-    a2 = [-(10 + 18 * max(0, x - base + 8) / 28) for x in frente]
-    return _Membro(raiz, L[0], L[1], (24, 19, 16), a1, a2, longe=fase == .5)
-
-
-def bipede(i, quadril, pelve=None, apagar=(), ombro=None, braco=None, base=(0, 0), base_braco=0, amp_braco=.8,
-           so_braco_de_tras=False, larg=(42, 28, 21)):
-    """Tronco da logo + pernas articuladas a partir de `quadril`; `pelve` arredonda a bacia."""
-    alpha = Image.open(os.path.join(AQUI, 'logo-evolucao', f'fig{i}.png')).convert('RGBA').getchannel('A')
-    w, h = alpha.size
-    hx, hy = quadril
-    d = ImageDraw.Draw(alpha)
-    d.rectangle([0, int(hy + (pelve[1] * .35 if pelve else 0)), w, h], fill=0)
-    for p in apagar:
-        d.polygon(p, fill=0)
-    Lt = (PASSO_CHAO - hy - larg[2] * .4) / .985
-    membros = [_perna(quadril, Lt, larg, f, base, 1.0) for f in (0, .5)]
-    if ombro:
-        membros += [_braco(ombro, braco, f, base_braco, amp_braco) for f in ((.5,) if so_braco_de_tras else (0, .5))]
-    extra = f'<ellipse cx="{hx}" cy="{hy}" rx="{pelve[0]}" ry="{pelve[1]}" fill="#fff"/>' if pelve else ''
-    pernas = membros[:2]
-    sobe = [PASSO_CHAO - max(m.raiz[1] + m.ponto_baixo(j) for m in pernas) for j in range(AMOSTRAS)]
-    return dict(w=w, tronco=_png(alpha), extra=extra, membros=membros, recortes=[], sobe=sobe)
-
-
-def quadrupede(i, patas, balanco=2.5):
-    """patas: (polígono, pivô, y do corte, amplitude°, fase, de trás?)."""
-    alpha = Image.open(os.path.join(AQUI, 'logo-evolucao', f'fig{i}.png')).convert('RGBA').getchannel('A')
-    w, h = alpha.size
-    tronco = alpha.copy()
-    recortes = []
-    for poli, piv, corte, amp, fase, longe in patas:
-        tronco = ImageChops.multiply(tronco, ImageChops.invert(_poligonos(alpha.size, [poli], corte)))
-        pata = ImageChops.multiply(alpha, _poligonos(alpha.size, [poli], piv[1] - 4))   # sobra encaixada no tronco
-        x0, y0, x1, y1 = pata.getbbox()
-        recortes.append(dict(png=_png(pata.crop((x0, y0, x1, y1))), x=x0 - piv[0], y=y0 - piv[1], w=x1 - x0,
-                             h=y1 - y0, piv=piv, longe=longe,
-                             ang=[amp * math.sin(2 * math.pi * (j / AMOSTRAS + fase)) for j in range(AMOSTRAS)]))
-    sobe = [-balanco * (.5 - .5 * math.cos(4 * math.pi * j / AMOSTRAS)) for j in range(AMOSTRAS)]
-    return dict(w=w, tronco=_png(tronco), extra='', membros=[], recortes=recortes, sobe=sobe)
-
-
-def andarilhos():
-    return [
-        quadrupede(0, [
-            ([(0, 288), (63, 288), (63, 362), (0, 362)], (44, 288), 298, 11, 0, True),
-            ([(64, 284), (116, 284), (116, 362), (64, 362)], (78, 284), 298, 11, .5, False),
-            ([(108, 278), (158, 278), (171, 330), (176, 362), (108, 362)], (136, 268), 290, 9, .25, False),
-            ([(158, 278), (200, 278), (200, 332), (171, 332)], (168, 270), 290, 9, .75, True),
-        ]),
-        bipede(1, (45, 266), pelve=(33, 20), apagar=[[(79, 204), (125, 204), (125, 250), (70, 250), (67, 224)]],
-               ombro=(60, 190), braco=(32, 30), base=(10, 10), base_braco=22, amp_braco=.7),
-        bipede(2, (67, 258), pelve=(31, 19), apagar=[[(88, 186), (132, 186), (132, 250), (86, 250)]],
-               ombro=(72, 160), braco=(47, 44), base=(4, 6), base_braco=12),
-        bipede(3, (70, 262), pelve=(25.5, 16)),
-        bipede(4, (60, 242), pelve=(30, 19), apagar=[[(76, 156), (125, 156), (125, 208), (76, 208)]],
-               ombro=(56, 112), braco=(50, 48), base_braco=4),
-        bipede(5, (68, 236), apagar=[[(0, 190), (26, 190), (30, 196), (32, 242), (0, 242)]],
-               ombro=(22, 112), braco=(56, 52), base_braco=-4, so_braco_de_tras=True),
-    ]
-
-
-def andarilho(f, fase, cor_frente='#ffffff', cor_tras='#a9b8b5'):
-    inicio = f'{-fase * PASSADA:.3f}s'
-
-    def pata(r):
-        return (f'<g transform="translate({r["piv"][0]} {r["piv"][1]})"><g>{_gira(r["ang"], inicio)}'
-                f'<image href="data:image/png;base64,{r["png"]}" x="{r["x"]}" y="{r["y"]}" width="{r["w"]}" '
-                f'height="{r["h"]}"/></g></g>')
-
-    return ''.join([f'<g>{_anima("translate", [f"0 {y:.2f}" for y in f["sobe"]], inicio)}',
-                    *[m.svg(cor_tras, inicio) for m in f['membros'] if m.longe],
-                    *[pata(r) for r in f['recortes'] if r['longe']],
-                    f'<image href="data:image/png;base64,{f["tronco"]}" width="{f["w"]}" height="393"/>',
-                    f['extra'],
-                    *[pata(r) for r in f['recortes'] if not r['longe']],
-                    *[m.svg(cor_frente, inicio) for m in f['membros'] if not m.longe],
-                    '</g>'])
-
-
-def marcha(s, x_ini, base, espaco=54, altura=78):
-    """A logo da Digivolution andando: seis silhuetas, cada uma no seu passo, sobre um chão que corre."""
-    escala = altura / 362
-    # Velocidade do chão = a do pé de apoio da figura do meio, para o pé não "patinar".
-    vel = 2 * 116 * math.sin(math.radians(23)) * 2 * escala / PASSADA
-    x_fim = x_ini + 5 * espaco
-    s.defs.append(f'<linearGradient id="chao" gradientUnits="userSpaceOnUse" x1="{x_ini - 40}" y1="0" '
-                  f'x2="{x_fim + 40}" y2="0"><stop offset="0" stop-color="{VERDE}" stop-opacity="0"/>'
-                  f'<stop offset=".15" stop-color="{VERDE}"/><stop offset=".85" stop-color="{VERDE}"/>'
-                  f'<stop offset="1" stop-color="{VERDE}" stop-opacity="0"/></linearGradient>')
-    periodo = 18
-    partes = [f'<line x1="{x_ini - 40}" y1="{base + 1.5}" x2="{x_fim + 40}" y2="{base + 1.5}" stroke="url(#chao)" '
-              f'stroke-width="1.5" opacity=".55"/>',
-              f'<line x1="{x_ini - 40}" y1="{base + 5}" x2="{x_fim + 40}" y2="{base + 5}" stroke="url(#chao)" '
-              f'stroke-width="2" stroke-dasharray="4 {periodo - 4}" opacity=".8">'
-              f'<animate attributeName="stroke-dashoffset" values="0;{periodo}" dur="{periodo / vel:.3f}s" '
-              f'repeatCount="indefinite"/></line>']
-    for k, f in enumerate(andarilhos()):
-        x = x_ini + k * espaco - f['w'] * escala / 2
-        partes.append(f'<g transform="translate({x:.1f} {base - PASSO_CHAO * escala:.1f}) scale({escala:.4f})">'
-                      f'{andarilho(f, fase=(k * .37) % 1)}</g>')
-    return ''.join(partes)
-
-
-def secao(id_, titulo, sub, modo):
-    W, H = 1200, 96
-    claro = modo == 'claro'
-    cor_t = '#0b1214' if claro else TEXTO
-    cor_s = '#5b6b68' if claro else CINZA
-    cor_l = '#d3dbd9' if claro else '#1d272b'
-    cor_c = '#0d9488' if claro else VERDE
-    s = Svg(W, H, titulo)
-    larg_t = medir(titulo, 'outfit', 700, 34)
-    xl = 8 + larg_t + 28
-    s.add(s.texto(6, 56, titulo, ('outfit', 700), 34, cor_t),
-          s.texto(W - 6, 56, sub, ('grotesk', 400), 17, cor_s, ancora='end'))
-    xr = W - 6 - medir(sub, 'grotesk', 400, 17) - 28
-    s.add(f'<line x1="{xl:.1f}" y1="45" x2="{xr:.1f}" y2="45" stroke="{cor_l}" stroke-width="1.5"/>',
-          f'<line x1="{xl:.1f}" y1="45" x2="{xr:.1f}" y2="45" stroke="{cor_c}" stroke-width="2" '
-          f'stroke-linecap="round" pathLength="100" stroke-dasharray="14 86">'
-          f'<animate attributeName="stroke-dashoffset" values="14;-100" dur="4.5s" repeatCount="indefinite"/></line>')
-    s.salvar(f'secao-{id_}-{modo}.svg')
-
-
-def cartao_produto(p, k):
-    W, H = 600, 246
-    s = Svg(W, H, f'{p["nome"]}: {p["texto"]}')
-    rnd = random.Random(100 + k)
-    s.defs.append('<clipPath id="cantos"><rect x="0" y="0" width="62" height="62" rx="15"/></clipPath>')
-    s.defs.append(f'<clipPath id="moldura"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22"/></clipPath>')
-    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
-          f'<g clip-path="url(#moldura)">{poeira(rnd, 26, 380, 10, W - 10, 120)}</g>',
-          cometa(1, 1, W - 2, H - 2, 22, 11, k * 1.9))
-    s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .08:.2f}s">',
-          f'<g transform="translate(36 34)"><image href="{logo_b64(p["logo"], 124)}" width="62" height="62" '
-          f'clip-path="url(#cantos)"/></g>',
-          s.texto(118, 64, p['nome'], ('outfit', 700), 31, TEXTO),
-          s.texto(119, 92, p['nicho'], ('grotesk', 400), 17, CINZA))
-    linhas = quebrar(p['texto'], 'grotesk', 400, 20, W - 72)
-    assert len(linhas) <= 2, f'{p["id"]}: texto passa de duas linhas e encosta no rodapé'
-    for i, linha in enumerate(linhas):
-        s.add(s.texto(36, 146 + i * 29, linha, ('grotesk', 400), 20, TEXTO_2))
-    s.add(f'<rect x="36" y="208" width="14" height="2" fill="{VERDE}"/>',
-          s.texto(58, 214, 'No ar', ('grotesk', 500), 15, VERDE),
-          s.texto(W - 36, 214, p['site'] + '  ↗', ('grotesk', 400), 15, CINZA, ancora='end'),
+def projetos():
+    t = LUCAS
+    W = 1200
+    s = Svg(W, 1, '')
+    blocos = []
+    y = 272
+    for k, p in enumerate(PESSOAIS):
+        esquerda = k % 2 == 0
+        wx = X0 if esquerda else X1 - 520
+        tx = X1 - 470 if esquerda else X0
+        if p['id'] == 'investidor':
+            vis = velas(s, wx, y, 520, 300, t)
+            h = 300
+        else:
+            img, (iw, ih) = imagem_b64(os.path.join(IMAGENS, f'{p["id"]}.webp'), 1040)
+            h = min(330, 30 + 520 * ih / iw)
+            vis = janela(s, wx, y, 520, h, t, img, 520 * ih / iw)
+        corpo, n = s.paragrafo(tx, y + h / 2 + 18, p['texto'], SANS, 17.5, t['texto2'], 460, 1.55, max_linhas=3)
+        txt = [s.texto(tx, y + h / 2 - 62, p['tipo'], MONO, 13, t['destaque']),
+               s.texto(tx - 2, y + h / 2 - 16, p['nome'], SERIF_PEQ, 44, t['texto'], espaco=-.02), corpo]
+        if p['site']:
+            ys = y + h / 2 + 18 + n * 27 + 26
+            lw = medir(p['site'], MONO, 14)
+            txt += [s.texto(tx, ys, p['site'], MONO, 14, t['texto']),
+                    f'<rect x="{tx}" y="{ys + 7}" width="{lw:.1f}" height="1.3" fill="{t["destaque"]}">'
+                    + anim('width', [f'{lw * .25:.1f}', f'{lw:.1f}', f'{lw * .25:.1f}'], 4 + k) + '</rect>',
+                    seta(tx + lw + 10, ys + 1, t['destaque'], 8, 1.5)]
+        blocos.append(f'<g class="sobe" style="animation-delay:{.25 + k * .15:.2f}s">{vis}{"".join(txt)}</g>')
+        y += h + 70
+    H = int(y)
+    s.h = H
+    s.titulo = ('Projetos pessoais: Gambito Eterno, um xadrez com cartas no estilo roguelike; InnoByte Shop, minha '
+                'loja de tecnologia; e Investidor, um assistente da bolsa com vários modelos de IA, de uso só meu.')
+    s.defs.append(f'<clipPath id="moldura"><rect width="{W}" height="{H}" rx="26"/></clipPath>')
+    s.corpo.insert(0, f'<rect width="{W}" height="{H}" rx="26" fill="{t["fundo"]}"/>')
+    s.borda = (26, t['borda'])
+    rnd = random.Random(23)
+    s.add(faiscas(rnd, 40, 0, 0, W, H, t['destaque']))
+    s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'Por conta própria', MONO, 14, t['cinza']),
+          s.linha(X0 - 3, 166, [('Projetos ', SERIF, t['texto']), ('pessoais', SERIF_IT, t['destaque'])], 70, espaco=-.025),
           '</g>')
-    s.salvar(f'produto-{p["id"]}.svg')
+    corpo, _ = s.paragrafo(X0, 210, 'Coisas que eu faço fora da Digivolution, pra testar uma ideia nova ou porque eu '
+                                    'mesmo queria usar.', SANS, 18, t['texto2'], 620, 1.5, max_linhas=2)
+    s.add(corpo, *blocos)
+    s.salvar('projetos.svg')
 
 
-def linha_pessoal(p, k):
-    W, H = 1200, 128
-    s = Svg(W, H, f'{p["nome"]}: {p["texto"]}')
-    rnd = random.Random(300 + k)
-    s.defs.append(f'<clipPath id="moldura"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20"/></clipPath>')
-    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="20" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
-          f'<g clip-path="url(#moldura)">{poeira(rnd, 22, 820, 8, W - 8, H - 8)}</g>',
-          cometa(1, 1, W - 2, H - 2, 20, 13, k * 3.1, tam=60))
-    s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .1:.2f}s">',
-          s.texto(40, 58, p['nome'], ('outfit', 700), 30, TEXTO),
-          s.texto(41, 94, p['texto'], ('grotesk', 400), 19, TEXTO_2),
-          s.texto(W - 40, 56, p['site'] + '  ↗', ('grotesk', 400), 16, CINZA, ancora='end'),
-          s.texto(W - 40, 92, p['tipo'], ('grotesk', 500), 15, VERDE, ancora='end'),
+# ─── 7. Fora do trabalho ─────────────────────────────────────────────────────
+
+ICONES = {
+    'jogo': '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16'
+            'a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 '
+            '3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/>',
+    'tv': '<rect width="20" height="15" x="2" y="7" rx="2"/><path d="M17 2l-5 5-5-5"/>',
+    'filme': '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9'
+             'M12.4 3.4l3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    'musica': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    'livro': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    'servidor': '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/>'
+                '<path d="M6 6h.01M6 18h.01"/>',
+}
+
+
+def faixa(s, y, palavras, fonte, tam, cor, vel, contorno=False, sentido=-1):
+    sep = '   ·   '
+    texto = sep.join(palavras) + sep
+    L = medir(texto, fonte, tam, -.02)
+    attrs = (f'fill="none" stroke="{cor}" stroke-width="1.1"' if contorno else f'fill="{cor}"')
+    fam = s._familia(fonte)
+    s.usado.setdefault(fonte, set()).update(texto)
+    linha = (f'<text xml:space="preserve" y="{y}" font-family="{fam}" font-size="{tam}" letter-spacing="{-.02 * tam:.2f}" {attrs}>'
+             f'<tspan x="0">{texto}</tspan><tspan x="{L:.1f}">{texto}</tspan></text>')
+    ida, volta = (f'0 0', f'{-L:.1f} 0') if sentido < 0 else (f'{-L:.1f} 0', '0 0')
+    return (f'<g><animateTransform attributeName="transform" type="translate" values="{ida};{volta}" '
+            f'dur="{L / vel:.1f}s" repeatCount="indefinite"/>{linha}</g>')
+
+
+def fora():
+    t = LUCAS
+    W, H = 1200, 640
+    s = Svg(W, H, 'Fora do trabalho: jogos (RPG, soulslike), anime e mangá, filmes (ficção científica, filmes da A24, '
+                  'thriller), música (rock, MPB, trilha de jogo), leitura (livros, podcast de negócios) e homelab.',
+            fundo=t['fundo'], borda=t['borda'])
+    s.add('<g class="sobe" style="animation-delay:.1s">',
+          s.texto(X0, 92, 'Quando não estou programando', MONO, 14, t['cinza']),
+          s.linha(X0 - 3, 166, [('Fora do ', SERIF, t['texto']), ('trabalho', SERIF_IT, t['destaque'])], 70, espaco=-.025),
           '</g>')
-    s.salvar(f'pessoal-{p["id"]}.svg')
+    corpo, _ = s.paragrafo(820, 128, 'O que eu jogo, assisto, leio e escuto.', SANS, 18, t['texto2'], 300, 1.5)
+    s.add('<g class="sobe" style="animation-delay:.2s">', corpo, '</g>')
+    gap, y, h = 14, 214, 136
+    w = (X1 - X0 - gap * 5) / 6
+    for k, (cat, itens, ic) in enumerate(GOSTOS):
+        x = X0 + k * (w + gap)
+        s.add(f'<g class="sobe" style="animation-delay:{.25 + k * .07:.2f}s">',
+              f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="14" fill="{t["cartao"]}" stroke="{t["borda"]}" '
+              f'stroke-width="1.3"/>',
+              cometa(round(x, 1), y, round(w, 1), h, 14, 8, k * 1.3, t['destaque'], tam=55, opacidade=.7),
+              f'<g transform="translate({x + 18:.1f} {y + 20}) scale(1.05)" fill="none" stroke="{t["destaque"]}" '
+              f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONES[ic]}</g>',
+              s.texto(x + 18, y + 84, cat, SERIF_PEQ_IT, 19.5, t['texto'], espaco=-.01))
+        for i, l in enumerate(quebrar(itens, SANS, 13.5, w - 34)):
+            s.add(s.texto(x + 18, y + 106 + i * 18, l, SANS, 13.5, t['cinza']))
+        s.add('</g>')
+    s.add(faixa(s, 470, FAIXA_GOSTOS[:7], SERIF, 76, t['texto'], 38),
+          faixa(s, 574, FAIXA_GOSTOS[7:] + FAIXA_GOSTOS[:2], SERIF_IT, 70, t['borda2'], 30, contorno=True, sentido=1))
+    s.defs.append(f'<linearGradient id="borda-esq" x1="0" x2="1"><stop offset="0" stop-color="{t["fundo"]}"/>'
+                  f'<stop offset="1" stop-color="{t["fundo"]}" stop-opacity="0"/></linearGradient>'
+                  f'<linearGradient id="borda-dir" x1="1" x2="0"><stop offset="0" stop-color="{t["fundo"]}"/>'
+                  f'<stop offset="1" stop-color="{t["fundo"]}" stop-opacity="0"/></linearGradient>')
+    s.add(f'<rect x="0" y="380" width="120" height="240" fill="url(#borda-esq)"/>',
+          f'<rect x="{W - 120}" y="380" width="120" height="240" fill="url(#borda-dir)"/>')
+    s.salvar('fora.svg')
+
+
+# ─── 8. Contato ──────────────────────────────────────────────────────────────
+
+def contato():
+    t = LUCAS
+    W, H = 1200, 500
+    s = Svg(W, H, 'Quer conversar? Me chama no LinkedIn ou por e-mail: lucas@digivols.com.br. Eu mesmo respondo.',
+            fundo=t['fundo'], borda=t['borda'])
+    rnd = random.Random(31)
+    s.add(faiscas(rnd, 40, 0, 0, W, H, t['destaque']))
+    s.add('<g class="sobe" style="animation-delay:.1s">',
+          s.linha(X0 - 4, 168, [('Quer ', SERIF, t['texto']), ('conversar', SERIF_IT, t['destaque']),
+                                ('?', SERIF, t['texto'], -6)], 88, espaco=-.025), '</g>')
+    corpo, _ = s.paragrafo(X0, 222, 'Sobre trabalho, sobre um sistema ou pra chamar pra uma partida. Me chama no '
+                                    'LinkedIn ou por e-mail, os links estão aqui embaixo. Eu mesmo respondo.',
+                           SANS, 19, t['texto2'], 600, 1.55, max_linhas=3)
+    s.add('<g class="sobe" style="animation-delay:.2s">', corpo, '</g>')
+    email = 'lucas@digivols.com.br'
+    lw = medir(email, F('fraunces', wght=500, opsz=72), 44)
+    s.add('<g class="sobe" style="animation-delay:.3s">',
+          s.texto(X0, 360, email, F('fraunces', wght=500, opsz=72), 44, t['destaque']),
+          f'<rect x="{X0}" y="374" width="{lw:.1f}" height="1.5" fill="{t["destaque"]}" opacity=".6"/>', '</g>')
+    ass, _ = assinatura(s, 836, 64, 290, t['destaque'], peso='fina', ciclo=11, escrita=2.8, atraso=.6)
+    s.add(ass)
+    # uma cor por etapa
+    cores = [LUCAS['destaque'], INDUSTRIA['destaque'], TI['destaque'], DIGI['destaque'], FACULDADE['destaque'],
+             LUCAS['destaque']]
+    sw = (X1 - X0) / len(cores)
+    for k, c in enumerate(cores):
+        s.add(f'<rect x="{X0 + k * sw:.1f}" y="420" width="0" height="6" fill="{c}">'
+              + anim('width', [0, 0, f'{sw:.1f}', f'{sw:.1f}'], 8, [0, .4 + k * .25, .9 + k * .25, 8])
+              .replace('repeatCount="indefinite"', 'fill="freeze"') + '</rect>')
+    s.add(s.texto(X0, 456, 'Cada cor é uma etapa.', MONO, 13, t['cinza']),
+          s.texto(X1, 456, 'lucasaraujo-dev.com', MONO, 13, t['cinza'], ancora='end'))
+    s.salvar('contato.svg')
 
 
 def icone(nome, x, y, cor):
-    tr = f'transform="translate({x} {y})" fill="none" stroke="{cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+    tr = (f'transform="translate({x} {y})" fill="none" stroke="{cor}" stroke-width="2" stroke-linecap="round" '
+          f'stroke-linejoin="round"')
     if nome == 'linkedin':
-        return (f'<g {tr}><rect x="1" y="1" width="22" height="22" rx="5"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13a3 3 0 0 1 6 0v4"/></g>')
+        return f'<g {tr}><rect x="1" y="1" width="22" height="22" rx="5"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13a3 3 0 0 1 6 0v4"/></g>'
     if nome == 'globo':
         return (f'<g {tr}><circle cx="12" cy="12" r="10.5"/><path d="M1.5 12h21M12 1.5c3 3 4.2 6.6 4.2 10.5S15 19.5 12 22.5'
                 f'C9 19.5 7.8 15.9 7.8 12S9 4.5 12 1.5"/></g>')
@@ -623,134 +981,24 @@ def icone(nome, x, y, cor):
 
 
 def botao(c, k):
+    t = LUCAS
     W, H = 290, 72
-    s = Svg(W, H, c['rotulo'])
-    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
-          cometa(1, 1, W - 2, H - 2, 16, 7, k * 1.6, tam=110),
-          icone(c['icone'], 28, 24, VERDE),
-          s.texto(70, 44, c['rotulo'], ('outfit', 500), 22, TEXTO),
-          s.texto(W - 26, 44, '↗', ('grotesk', 400), 18, CINZA, ancora='end'))
+    s = Svg(W, H, c['rotulo'], fundo=t['cartao'], raio=16, borda=t['borda'])
+    s.add(cometa(1, 1, W - 2, H - 2, 16, 7, k * 1.6, t['destaque'], tam=110),
+          icone(c['icone'], 28, 24, t['destaque']),
+          s.texto(70, 44, c['rotulo'], SANS_FORTE, 21, t['texto']),
+          seta(W - 40, 43, t['cinza'], 10, 1.7))
     s.salvar(f'botao-{c["id"]}.svg')
-
-
-TRAJETORIA = [
-    dict(quando='SENAI', titulo='Aprendiz',
-         texto='Curso de aprendizagem industrial. Foi o meu primeiro contato com a indústria.'),
-    dict(quando='Grupo Bauminas  ·  terceirizado', titulo='Portaria',
-         texto='Um ano na portaria, lidando com o público o dia inteiro. Foi onde eu mais aprendi sobre atendimento.'),
-    dict(quando='Grupo Bauminas  ·  contratado', titulo='Operação',
-         texto='Passei por PCP, PCM, qualidade e expedição. Liderava equipe, planejava a operação, conduzia o DDS '
-               'e apresentava os resultados nas reuniões.'),
-    dict(quando='Vip Tecnologia', titulo='Suporte e redes',
-         texto='Redes, infraestrutura, suporte técnico, manutenção de computadores e eletrônica, até maio de 2026.'),
-    dict(quando='Digivolution  ·  hoje', titulo='Fundador',
-         texto='Criei a Digivolution e desenvolvo os sistemas da empresa, da primeira conversa com o cliente '
-               'até a manutenção.'),
-]
-
-
-def trajetoria():
-    """Linha do tempo em cinco etapas e, embaixo, uma esteira onde as caixas viram pontos de luz."""
-    W, H, topo, passo = 1200, 640, 58, 102
-    s = Svg(W, H, 'De onde eu venho: SENAI, portaria e operação no Grupo Bauminas, suporte e redes na Vip '
-                  'Tecnologia e hoje fundador da Digivolution')
-    rnd = random.Random(500)
-    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.5"/>',
-          cometa(1, 1, W - 2, H - 2, 22, 16, 2.0, tam=60))
-
-    xp, xt, xd = 62, 96, 420          # ponto da linha do tempo, título, texto
-    ys = [topo + k * passo for k in range(len(TRAJETORIA))]
-    s.add(f'<line x1="{xp}" y1="{ys[0] + 22}" x2="{xp}" y2="{ys[-1] + 22}" stroke="{BORDA}" stroke-width="2"/>',
-          f'<line x1="{xp}" y1="{ys[0] + 22}" x2="{xp}" y2="{ys[-1] + 22}" stroke="{VERDE}" stroke-width="2" '
-          f'stroke-linecap="round" pathLength="100" stroke-dasharray="18 82">'
-          f'<animate attributeName="stroke-dashoffset" values="18;-100" dur="5s" repeatCount="indefinite"/></line>')
-    for k, (y0, item) in enumerate(zip(ys, TRAJETORIA)):
-        ultimo = k == len(TRAJETORIA) - 1
-        if k:
-            s.add(f'<line x1="{xt}" y1="{y0 - 22}" x2="{W - 48}" y2="{y0 - 22}" stroke="{BORDA}" stroke-width="1"/>')
-        if ultimo:
-            s.add(f'<circle cx="{xp}" cy="{y0 + 22}" r="7" fill="none" stroke="{VERDE}" stroke-width="2">'
-                  f'<animate attributeName="r" values="7;16" dur="2.2s" repeatCount="indefinite"/>'
-                  f'<animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/></circle>',
-                  f'<circle cx="{xp}" cy="{y0 + 22}" r="7" fill="{VERDE}"/>')
-        else:
-            s.add(f'<circle cx="{xp}" cy="{y0 + 22}" r="6" fill="{CARTAO}" stroke="{VERDE}" stroke-width="2"/>')
-        s.add(f'<g class="sobe" style="animation-delay:{.1 + k * .1:.2f}s">',
-              s.texto(xt, y0 + 6, item['quando'], ('grotesk', 500), 15, CINZA),
-              s.texto(xt - 1, y0 + 40, item['titulo'], ('outfit', 700), 28, TEXTO))
-        linhas = quebrar(item['texto'], 'grotesk', 400, 19, W - 48 - xd)
-        assert len(linhas) <= 2, item['titulo']
-        for i, l in enumerate(linhas):
-            s.add(s.texto(xd, y0 + 14 + i * 28, l, ('grotesk', 400), 19, TEXTO_2))
-        s.add('</g>')
-
-    # Esteira: trilho com roletes andando e caixas que viram luz no fim.
-    y_trilho, x_ini, x_fim = 600, 48, 860
-    s.add(f'<line x1="{x_ini}" y1="{y_trilho}" x2="{x_fim}" y2="{y_trilho}" stroke="#22302f" stroke-width="2"/>',
-          f'<line x1="{x_ini}" y1="{y_trilho + 7}" x2="{x_fim}" y2="{y_trilho + 7}" stroke="{VERDE}" stroke-opacity=".55" '
-          f'stroke-width="3" stroke-dasharray="3 27"><animate attributeName="stroke-dashoffset" values="30;0" dur="1s" '
-          f'repeatCount="indefinite"/></line>')
-    caixas, volta = 7, 10.5
-    for k in range(caixas):
-        atraso = volta * k / caixas
-        larg, alt = (26, 20) if k % 3 else (32, 24)
-        s.add(f'<g opacity="0">'
-              f'<animateTransform attributeName="transform" type="translate" values="{x_ini} 0;{x_fim - 20} 0" '
-              f'dur="{volta}s" begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
-              f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.86;1" dur="{volta}s" '
-              f'begin="{-atraso:.2f}s" repeatCount="indefinite"/>'
-              f'<rect x="0" y="{y_trilho - alt - 3}" width="{larg}" height="{alt}" rx="3" fill="#0f1a1a" '
-              f'stroke="{VERDE}" stroke-opacity=".8" stroke-width="1.5"/>'
-              f'<line x1="{larg / 2}" y1="{y_trilho - alt - 3}" x2="{larg / 2}" y2="{y_trilho - alt + 5}" '
-              f'stroke="{VERDE}" stroke-opacity=".6" stroke-width="1.2"/></g>')
-    for k in range(26):
-        x = rnd.uniform(880, 1150)
-        y0 = rnd.uniform(y_trilho - 30, y_trilho + 10)
-        sobe = rnd.uniform(22, 48)
-        dur = rnd.uniform(3.2, 5.5)
-        ini = -rnd.uniform(0, dur)
-        s.add(f'<circle cx="{x:.1f}" cy="{y0:.1f}" r="{rnd.uniform(1.2, 2.2):.2f}" '
-              f'fill="{VERDE_CLARO if rnd.random() < .8 else "#ffffff"}" opacity="0">'
-              f'<animate attributeName="cy" values="{y0:.1f};{y0 - sobe:.1f}" dur="{dur:.2f}s" '
-              f'begin="{ini:.2f}s" repeatCount="indefinite"/>'
-              f'<animate attributeName="opacity" values="0;.9;0" dur="{dur:.2f}s" '
-              f'begin="{ini:.2f}s" repeatCount="indefinite"/></circle>')
-    s.salvar('trajetoria.svg')
-
-
-def chamada():
-    W, H = 1200, 250
-    s = Svg(W, H, 'Precisa de um sistema para a sua empresa? Me chama no LinkedIn ou por e-mail.')
-    s.defs.append(f'<clipPath id="moldura"><rect width="{W}" height="{H}" rx="26"/></clipPath>')
-    s.add(f'<g clip-path="url(#moldura)"><rect width="{W}" height="{H}" fill="{FUNDO}"/>')
-    # Onda de pontos de luz na base.
-    for i in range(70):
-        x = 20 + i * (W - 40) / 69
-        fase = i * .35
-        ys = [f'{205 + 16 * math.sin(fase + q * 2 * math.pi / 16):.1f}' for q in range(17)]
-        op = .25 + .6 * (0.5 + 0.5 * math.sin(i * .5))
-        s.add(f'<circle cx="{x:.1f}" cy="{ys[0]}" r="1.8" fill="{VERDE_CLARO}" opacity="{op:.2f}">'
-              f'<animate attributeName="cy" values="{";".join(ys)}" dur="6s" repeatCount="indefinite"/></circle>')
-    s.add('</g>', f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="26" fill="none" stroke="{BORDA}"/>')
-    s.add('<g class="sobe" style="animation-delay:.1s">',
-          s.texto(W / 2, 92, 'Precisa de um sistema para a sua empresa?', ('outfit', 700), 42, TEXTO, ancora='middle'),
-          s.texto(W / 2, 134, 'Me chama no LinkedIn ou por e-mail. Os links estão aqui embaixo.', ('grotesk', 400), 22, TEXTO_2, ancora='middle'),
-          '</g>')
-    s.salvar('chamada.svg')
 
 
 if __name__ == '__main__':
     os.makedirs(SAIDA, exist_ok=True)
-    cabecalho()
-    for modo in ('escuro', 'claro'):
-        secao('produtos', 'O que eu toco hoje', 'os sistemas da Digivolution', modo)
-        secao('pessoais', 'Projetos pessoais', 'o que eu faço por conta própria', modo)
-        secao('trajetoria', 'De onde eu venho', 'antes da Digivolution', modo)
-    trajetoria()
-    for k, p in enumerate(PRODUTOS):
-        cartao_produto(p, k)
-    for k, p in enumerate(PESSOAIS):
-        linha_pessoal(p, k)
-    for k, c in enumerate(CONTATOS):
-        botao(c, k)
-    chamada()
+    so = set(sys.argv[1:])
+    pecas = dict(topo=topo, industria=industria, ti=ti, digivolution=digivolution, faculdade=faculdade,
+                 projetos=projetos, fora=fora, contato=contato)
+    for nome, f in pecas.items():
+        if not so or nome in so:
+            f()
+    if not so or 'botoes' in so:
+        for k, c in enumerate(CONTATOS):
+            botao(c, k)

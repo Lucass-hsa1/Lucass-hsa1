@@ -1,60 +1,42 @@
-<p align="center">
-  <img src="assets/cabecalho.svg" width="100%" alt="Lucas Araújo, fundador da Digivolution. Faço sistemas para pequenas e médias empresas.">
-</p>
-
-### Oi, eu sou o Lucas.
-
-Tenho 25 anos, sou de Minas Gerais e fundei a **[Digivolution](https://digivolutionsolucoes.com.br)**. A gente faz sistemas para pequenas e médias empresas, e eu fico em todas as etapas, desde a primeira conversa com o cliente até depois que o sistema está rodando.
-
-Antes disso, trabalhei na indústria. Fiz o curso de aprendizagem industrial do SENAI, entrei no Grupo Bauminas pela portaria, como terceirizado, e depois fui contratado para a operação. Foram cinco anos lá, passando por PCP, PCM, qualidade e expedição, cuidando de equipe e apresentando resultados. Depois fui para a Vip Tecnologia, trabalhar com redes, infraestrutura e suporte. Muito do jeito que eu penso um sistema hoje veio dessa época.
-
-Uso IA no dia a dia, tanto para programar quanto dentro dos produtos, no atendimento. É isso que me permite cuidar de vários sistemas ao mesmo tempo. Também estou cursando Engenharia da Computação.
+<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Oi, eu sou o Lucas. Trabalhei cinco anos na indústria, passei pela TI e hoje faço sistemas. Fundei a Digivolution, estou cursando Engenharia da Computação e, fora do trabalho, jogo RPG e cuido do meu homelab."></a>
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-produtos-escuro.svg">
-  <img src="assets/secao-produtos-claro.svg" width="100%" alt="O que eu toco hoje: os sistemas da Digivolution">
-</picture>
-
-<p align="center">
-  <a href="https://probarbermanager.com.br"><img src="assets/produto-probarber.svg" width="49%" alt="ProBarber Manager: gestão de barbearia, com o cliente marcando horário com a IA no WhatsApp"></a>
-  <a href="https://ochatz.com.br"><img src="assets/produto-chatz.svg" width="49%" alt="chatz: conversas de todos os canais numa tela só"></a>
-  <a href="https://seucatalogoplus.com.br"><img src="assets/produto-catalogo.svg" width="49%" alt="Catálogo Plus: catálogo online com carrinho"></a>
-  <a href="https://oautomax.com.br"><img src="assets/produto-automax.svg" width="49%" alt="AUTOMAX + OTTO: automações sob medida e uma IA que recebe pedidos pelo WhatsApp"></a>
-  <a href="https://ogoleads.com.br"><img src="assets/produto-goleads.svg" width="49%" alt="GoLeads: busca de empresas por nicho e região"></a>
-  <a href="https://healthy-ecom.digivols.com.br"><img src="assets/produto-healthy.svg" width="49%" alt="Healthy Ecom: loja virtual e marketplaces no mesmo painel"></a>
-</p>
+<a href="https://lucasaraujo-dev.com/#industria"><img src="assets/industria.svg" width="100%" alt="Cinco anos de indústria. SENAI: curso de aprendizagem industrial, meu primeiro contato com a indústria. Grupo Bauminas, terceirizado: um ano na portaria, lidando com o público o dia inteiro. Grupo Bauminas, contratado, de 2020 a 2024: operação, passando por PCP, PCM, qualidade e expedição. Liderava equipe, planejava a operação, conduzia o DDS e apresentava os resultados nas reuniões."></a>
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-pessoais-escuro.svg">
-  <img src="assets/secao-pessoais-claro.svg" width="100%" alt="Projetos pessoais">
-</picture>
-
-<p align="center">
-  <a href="https://jogo-xadrez.digivols.com.br"><img src="assets/pessoal-gambito.svg" width="100%" alt="Gambito Eterno: xadrez com cartas, no estilo roguelike"></a>
-  <a href="https://lucasaraujo-dev.com/investidor"><img src="assets/pessoal-investidor.svg" width="100%" alt="Investidor: assistente da bolsa com vários modelos de IA"></a>
-  <a href="https://innobyteshop.com.br"><img src="assets/pessoal-innobyte.svg" width="100%" alt="InnoByte Shop: minha loja de tecnologia"></a>
-</p>
+<a href="https://lucasaraujo-dev.com/#ti"><img src="assets/ti.svg" width="100%" alt="Suporte e redes na Vip Tecnologia, de 2024 a 2026: redes e cabeamento, infraestrutura, suporte técnico, manutenção de computadores e eletrônica."></a>
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/secao-trajetoria-escuro.svg">
-  <img src="assets/secao-trajetoria-claro.svg" width="100%" alt="De onde eu venho">
-</picture>
+<a href="https://digivolutionsolucoes.com.br"><img src="assets/digivolution.svg" width="100%" alt="Hoje, fundador da Digivolution. A gente cria e mantém sistemas de atendimento, gestão e automação para pequenas e médias empresas. Eu fico em todas as etapas, da primeira conversa com o cliente até depois que o sistema está rodando."></a>
 
 <p align="center">
-  <img src="assets/trajetoria.svg" width="100%" alt="De onde eu venho. SENAI: curso de aprendizagem industrial. Grupo Bauminas, terceirizado: um ano na portaria. Grupo Bauminas, contratado: PCP, PCM, qualidade e expedição, liderança de equipe, planejamento da operação, DDS e apresentação de resultados. Vip Tecnologia: redes, infraestrutura, suporte técnico, manutenção de computadores e eletrônica, até maio de 2026. Digivolution, hoje: fundador.">
+  <a href="https://probarbermanager.com.br">ProBarber Manager</a> ·
+  <a href="https://ochatz.com.br">chatz</a> ·
+  <a href="https://seucatalogoplus.com.br">Catálogo Plus</a> ·
+  <a href="https://oautomax.com.br">AUTOMAX + OTTO</a> ·
+  <a href="https://ogoleads.com.br">GoLeads</a> ·
+  <a href="https://healthy-ecom.digivols.com.br">Healthy Ecom</a>
 </p>
+
+<a href="https://lucasaraujo-dev.com/#faculdade"><img src="assets/faculdade.svg" width="100%" alt="Estou cursando Engenharia da Computação, junto com o trabalho na Digivolution."></a>
 
 <br>
 
+<a href="https://lucasaraujo-dev.com/#projetos"><img src="assets/projetos.svg" width="100%" alt="Projetos pessoais. Gambito Eterno: um xadrez com cartas e peças diferentes, no estilo roguelike, com um desafio novo todo dia. InnoByte Shop: minha loja de produtos de tecnologia. Investidor: assistente que acompanha a bolsa comparando a análise de vários modelos de IA, só eu uso."></a>
+
 <p align="center">
-  <img src="assets/chamada.svg" width="100%" alt="Precisa de um sistema para a sua empresa? Me chama no LinkedIn ou por e-mail.">
+  <a href="https://jogo-xadrez.digivols.com.br">Jogar o Gambito Eterno</a> ·
+  <a href="https://innobyteshop.com.br">Visitar a InnoByte Shop</a>
 </p>
+
+<a href="https://lucasaraujo-dev.com/#fora"><img src="assets/fora.svg" width="100%" alt="Fora do trabalho: jogos (RPG, soulslike), anime e mangá, filmes (ficção científica, filmes da A24, thriller), música (rock, MPB, trilha de jogo), leitura (livros, podcast de negócios) e homelab."></a>
+
+<br>
+
+<a href="https://lucasaraujo-dev.com/#contato"><img src="assets/contato.svg" width="100%" alt="Quer conversar? Me chama no LinkedIn ou por e-mail: lucas@digivols.com.br. Eu mesmo respondo."></a>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/lucass-hsa1/"><img src="assets/botao-linkedin.svg" width="24%" alt="LinkedIn"></a>
