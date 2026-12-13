@@ -118,15 +118,65 @@ def info_neofetch():
     total = f'{contribuicoes()["total"]:,}'.replace(',', '.')
     return [
         ('cargo', 'fundador da Digivolution'),
+        ('ia', 'minha especialidade', True),
+        ('', 'aplicada e generativa', True),
+        ('', 'agentes · RAG · voz · visão', True),
         ('empresas', 'de pequenas a grandes'),
-        ('stack', 'TypeScript · Next.js'),
-        ('', 'Prisma · PostgreSQL'),
-        ('ia', 'no código e nos produtos'),
-        ('infra', 'servidores próprios'),
+        ('código', 'TypeScript · Python · SQL'),
+        ('front', 'Next.js · React · Tailwind'),
+        ('back', 'Node.js · Express · Prisma'),
+        ('dados', 'PostgreSQL · Redis · BullMQ'),
+        ('infra', 'Docker · Linux · Cloudflare'),
         ('commits', f'{total} no último ano'),
         ('estuda', 'Engenharia da Computação'),
-        ('origem', 'indústria · TI · sistemas'),
     ]
+
+
+# APIs oficiais que os sistemas usam (logo real de cada marca, nunca sigla)
+WHATSAPP = ('M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 '
+            '3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 '
+            '24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881'
+            '-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.477-.617zm11.387-5.464c-.074-.124'
+            '-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-'
+            '.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458'
+            '.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916'
+            '-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065'
+            ' 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085'
+            ' 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z')
+APIS = [
+    ('Meta · WhatsApp', None),
+    ('Mercado Livre', 'mercado-livre-simbolo.png'),
+    ('TikTok Shop', 'tiktok-nota.png'),
+    ('Shopee', 'shopee-simbolo.png'),
+]
+
+
+def apis_oficiais(s, x, y, w, t, h=60, gap=12):
+    """Faixa com as APIs oficiais: ladrilho branco com o símbolo real da marca e o nome ao lado."""
+    o = [s.texto(x, y + h / 2 - 4, 'APIs', MONO, 14, t['cinza']),
+         s.texto(x, y + h / 2 + 15, 'oficiais', MONO, 14, t['cinza'])]
+    x0 = x + 132
+    lw = (x + w - x0 - gap * (len(APIS) - 1)) / len(APIS)
+    for k, (nome, arquivo) in enumerate(APIS):
+        bx = x0 + k * (lw + gap)
+        q, lq = 40, 30
+        qx, qy = bx + 10, y + (h - q) / 2
+        if arquivo:
+            uri, (iw, ih) = imagem_b64(os.path.join(AQUI, 'logos-integracoes', arquivo), formato='PNG')
+            e = min(lq / iw, lq / ih)
+            dw, dh = iw * e, ih * e
+            logo = (f'<image href="{uri}" x="{qx + (q - dw) / 2:.1f}" y="{qy + (q - dh) / 2:.1f}" '
+                    f'width="{dw:.1f}" height="{dh:.1f}"/>')
+        else:
+            e = lq / 24
+            logo = (f'<path d="{WHATSAPP}" fill="#25D366" '
+                    f'transform="translate({qx + (q - lq) / 2:.1f} {qy + (q - lq) / 2:.1f}) scale({e:.4f})"/>')
+        o.append(f'<g class="sobe" style="animation-delay:{.5 + k * .12:.2f}s">'
+                 f'<rect x="{bx:.1f}" y="{y}" width="{lw:.1f}" height="{h}" rx="12" fill="{t["cartao"]}" '
+                 f'stroke="{t["borda2"]}" stroke-width="1.2"/>'
+                 f'<rect x="{qx:.1f}" y="{qy:.1f}" width="{q}" height="{q}" rx="9" fill="#ffffff"/>' + logo
+                 + s.texto(bx + 62, y + h / 2 + 5.5, nome, GROTESK_MED, 16, t['texto']) + '</g>')
+    return ''.join(o)
 
 
 def neofetch(s, x, y, w, h, t, ciclo=16.0):
@@ -169,10 +219,22 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
     linhas = [s.linha(tx, ty, [('lucas', MONO_MED, t['destaque']), ('@', MONO_MED, t['texto']),
                                 ('digivolution', MONO_MED, DIGI['destaque'])], 14),
               s.texto(tx, ty + lh, '-' * 18, MONO, 13.5, t['borda2'])]
-    for i, (rot, valor) in enumerate(info_neofetch()):
+    info = info_neofetch()
+    marcadas = [i for i, item in enumerate(info) if len(item) > 2]
+    if marcadas:   # a especialidade aparece selecionada, como linha marcada no terminal
+        y0 = ty + (marcadas[0] + 2) * lh - 18
+        alt = (marcadas[-1] - marcadas[0] + 1) * lh
+        o.append(surge(1.2 + (marcadas[0] + 2) * .13,
+                       f'<rect x="{tx - 10}" y="{y0}" width="{x + w - 6 - (tx - 10)}" height="{alt}" rx="4" '
+                       f'fill="{t["destaque"]}" opacity=".1"/>'
+                       f'<rect x="{tx - 10}" y="{y0}" width="2.5" height="{alt}" fill="{t["destaque"]}"/>'))
+    for i, item in enumerate(info):
+        rot, valor = item[:2]
+        forte = len(item) > 2
         yy = ty + (i + 2) * lh
         linhas.append((s.texto(tx, yy, rot, MONO_MED, 13.5, t['destaque']) if rot else '')
-                      + s.texto(tx + col, yy, valor, MONO, 13.5, t['texto2']))
+                      + s.texto(tx + col, yy, valor, MONO_MED if forte else MONO, 13.5,
+                                t['texto'] if forte else t['texto2']))
     for i, l in enumerate(linhas):
         o.append(surge(1.2 + i * .13, l))
     # os blocos de cor do neofetch: as cores das etapas
@@ -191,10 +253,12 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
 
 def topo():
     t = LUCAS
-    W, H = 1200, 574
-    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para empresas de pequeno a '
-                  'grande porte com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 '
-                  'contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI.',
+    W, H = 1200, 720
+    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution, especialista em IA aplicada e IA '
+                  'generativa: agentes, RAG, voz e visão dentro dos sistemas. Faço sistemas para empresas de pequeno a '
+                  'grande porte com TypeScript, Python, Next.js, React, Node.js, Prisma, PostgreSQL, Redis e Docker, '
+                  'integrados às APIs oficiais da Meta (WhatsApp), Mercado Livre, TikTok Shop e Shopee. 8.505 '
+                  'contribuições no último ano. Cursando Engenharia da Computação.',
             fundo=t['fundo'], borda=t['borda'])
     s.add(faiscas(random.Random(11), 60, 0, 0, W, H, t['destaque']))
     ass, larg = assinatura(s, X0 - 4, 40, 64, t['destaque'], ciclo=11, atraso=.3)
@@ -224,7 +288,15 @@ def topo():
               f'keyTimes="{";".join(map(str, kt))}" dur="{ciclo}s" begin="{ini}s" repeatCount="indefinite"/></rect></g>')
     s.add('</g>')
 
-    s.add('<g class="aparece" style="animation-delay:.3s">', neofetch(s, 600, 52, 528, 470, t), '</g>')
+    # especialidade em destaque
+    esp = 'IA aplicada e IA generativa'
+    tam_esp = min(34, 34 * 488 / medir(esp, OUTFIT, 34))
+    s.add('<g class="sobe" style="animation-delay:.5s">',
+          s.texto(X0, 534, 'especialidade', MONO, 14, t['cinza']),
+          s.texto(X0 - 1, 576, esp, OUTFIT, tam_esp, t['destaque'], espaco=-.02), '</g>')
+
+    s.add('<g class="aparece" style="animation-delay:.3s">', neofetch(s, 600, 52, 528, 548, t), '</g>')
+    s.add(apis_oficiais(s, X0, 630, 1128 - X0, t))
     s.salvar('topo.svg')
 
 

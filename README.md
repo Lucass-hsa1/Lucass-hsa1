@@ -1,4 +1,4 @@
-<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para empresas de pequeno a grande porte com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI."></a>
+<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution, especialista em IA aplicada e IA generativa: agentes, RAG, voz e visão dentro dos sistemas. Faço sistemas para empresas de pequeno a grande porte com TypeScript, Python, Next.js, React, Node.js, Prisma, PostgreSQL, Redis e Docker, integrados às APIs oficiais da Meta (WhatsApp), Mercado Livre, TikTok Shop e Shopee."></a>
 
 <br>
 

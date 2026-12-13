@@ -13,3 +13,6 @@ SpaceGrotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.c
 Press Start 2P: Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
 
 Os arquivos .woff2 vêm dos pacotes @fontsource-variable e @fontsource (subconjunto latino).
+
+Logos em gerador/logos-integracoes/ (WhatsApp, Mercado Livre, TikTok, Shopee) são marcas dos donos, usadas só
+para indicar com quais APIs oficiais os sistemas se integram.
