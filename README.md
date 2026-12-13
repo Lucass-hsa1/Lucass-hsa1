@@ -1,8 +1,8 @@
-<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para pequenas e médias empresas com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI."></a>
+<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para empresas de pequeno a grande porte com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI."></a>
 
 <br>
 
-<a href="https://digivolutionsolucoes.com.br"><img src="assets/digivolution.svg" width="100%" alt="Fundador da Digivolution: sistemas para pequenas e médias empresas, da primeira conversa com o cliente até depois que o sistema está rodando. Uso IA pra programar e dentro dos produtos. 8.505 contribuições no GitHub no último ano. TypeScript, Next.js, Prisma e PostgreSQL em servidores próprios."></a>
+<a href="https://digivolutionsolucoes.com.br"><img src="assets/digivolution.svg" width="100%" alt="Fundador da Digivolution: sistemas para empresas de pequeno a grande porte, da primeira conversa com o cliente até depois que o sistema está rodando. Uso IA pra programar e dentro dos produtos. 8.505 contribuições no GitHub no último ano. TypeScript, Next.js, Prisma e PostgreSQL em servidores próprios."></a>
 
 <p align="center">
   <a href="https://probarbermanager.com.br">ProBarber Manager</a> ·

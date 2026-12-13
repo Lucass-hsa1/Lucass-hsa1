@@ -118,7 +118,7 @@ def info_neofetch():
     total = f'{contribuicoes()["total"]:,}'.replace(',', '.')
     return [
         ('cargo', 'fundador da Digivolution'),
-        ('clientes', 'pequenas e médias empresas'),
+        ('empresas', 'de pequenas a grandes'),
         ('stack', 'TypeScript · Next.js'),
         ('', 'Prisma · PostgreSQL'),
         ('ia', 'no código e nos produtos'),
@@ -192,8 +192,8 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
 def topo():
     t = LUCAS
     W, H = 1200, 574
-    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para pequenas e médias '
-                  'empresas com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 '
+    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para empresas de pequeno a '
+                  'grande porte com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 '
                   'contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI.',
             fundo=t['fundo'], borda=t['borda'])
     s.add(faiscas(random.Random(11), 60, 0, 0, W, H, t['destaque']))
@@ -281,7 +281,7 @@ def cidade(s, ox, oy, t, ax=11.4, ay=2.5, bx=5.2, by=5.6, alt_max=88):
 def digivolution():
     t = DIGI
     W, H = 1200, 960
-    s = Svg(W, H, 'Hoje, fundador da Digivolution: sistemas para pequenas e médias empresas, com IA no desenvolvimento e '
+    s = Svg(W, H, 'Hoje, fundador da Digivolution: sistemas para empresas de pequeno a grande porte, com IA no desenvolvimento e '
                   'no atendimento. 8.505 contribuições no GitHub no último ano. ProBarber Manager, chatz, Catálogo Plus, '
                   'AUTOMAX + OTTO, GoLeads e Healthy Ecom.', fundo=t['fundo'], borda=t['borda'])
     rnd = random.Random(7)
@@ -293,7 +293,7 @@ def digivolution():
     s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'Hoje', MONO, 14, t['cinza']),
           s.texto(X0 - 3, 160, 'Fundador da', OUTFIT, 60, t['texto'], espaco=-.035),
           s.texto(X0 - 3, 224, 'Digivolution.', OUTFIT, 60, t['destaque'], espaco=-.035), '</g>')
-    corpo, n1 = s.paragrafo(X0, 274, 'A gente faz sistemas para pequenas e médias empresas, e eu fico em todas as '
+    corpo, n1 = s.paragrafo(X0, 274, 'A gente faz sistemas para empresas de pequeno a grande porte, e eu fico em todas as '
                                      'etapas, desde a primeira conversa com o cliente até depois que o sistema está '
                                      'rodando.', GROTESK, 18, t['texto2'], 560, 1.55, max_linhas=3)
     s.add('<g class="sobe" style="animation-delay:.2s">', corpo, '</g>')
