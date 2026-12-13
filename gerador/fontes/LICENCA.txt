@@ -1,7 +1,7 @@
 As fontes em gerador/fontes/ (e embutidas nas artes de assets/) são distribuídas sob a SIL Open Font License 1.1:
 https://openfontlicense.org
 
-São as mesmas fontes do portfólio (lucasaraujo-dev.com), uma família por etapa:
+Uma família por etapa, as mesmas do portfólio (lucasaraujo-dev.com), mais a Press Start 2P do nome no topo:
 
 Fraunces: Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
@@ -10,5 +10,6 @@ JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://githu
 Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 Outfit: Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
 SpaceGrotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+Press Start 2P: Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
 
-Os arquivos .woff2 vêm dos pacotes @fontsource-variable (subconjunto latino).
+Os arquivos .woff2 vêm dos pacotes @fontsource-variable e @fontsource (subconjunto latino).

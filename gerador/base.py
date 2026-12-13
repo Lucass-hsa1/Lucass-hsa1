@@ -27,6 +27,7 @@ ARQUIVOS = {
     'bricolage': 'BricolageGrotesque.woff2',
     'outfit': 'Outfit.ttf',
     'grotesk': 'SpaceGrotesk.ttf',
+    'pressstart': 'PressStart2P.woff2',   # só o nome do topo, no GitHub
 }
 
 
@@ -44,9 +45,10 @@ def _instancia(fonte):
     if fonte not in _inst:
         nome, eixos = fonte
         f = TTFont(os.path.join(AQUI, 'fontes', ARQUIVOS[nome]), recalcTimestamp=False)
-        pinos = {a.axisTag: a.defaultValue for a in f['fvar'].axes}
-        pinos.update(dict(eixos))
-        f = instancer.instantiateVariableFont(f, pinos)
+        if 'fvar' in f:   # fonte estática (ex.: Instrument Serif) já vem num ponto só
+            pinos = {a.axisTag: a.defaultValue for a in f['fvar'].axes}
+            pinos.update(dict(eixos))
+            f = instancer.instantiateVariableFont(f, pinos)
         f.recalcTimestamp = False   # sem data de gravação: o mesmo texto gera o mesmo SVG
         _inst[fonte] = f
     return _inst[fonte]
