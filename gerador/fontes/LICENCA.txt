@@ -1,7 +1,7 @@
 As fontes em gerador/fontes/ (e embutidas nas artes de assets/) são distribuídas sob a SIL Open Font License 1.1:
 https://openfontlicense.org
 
-Uma família por etapa, as mesmas do portfólio (lucasaraujo-dev.com), mais a Press Start 2P do nome no topo:
+Quase todas as mesmas do portfólio (lucasaraujo-dev.com), mais a Press Start 2P do nome no topo:
 
 Fraunces: Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)

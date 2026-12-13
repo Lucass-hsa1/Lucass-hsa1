@@ -1,12 +1,4 @@
-<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. A trajetória como um git log: aprendizagem industrial no SENAI, portaria e analista de operação no Grupo Bauminas (2020 a 2024), suporte e redes na Vip Tecnologia (2024 a 2026), hoje fundador da Digivolution e cursando Engenharia da Computação."></a>
-
-<br>
-
-<a href="https://lucasaraujo-dev.com/#industria"><img src="assets/industria.svg" width="100%" alt="Cinco anos de chão de fábrica. Crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de operação, contratado, de 2020 a 2024). Áreas: PCP, PCM, qualidade e expedição. Liderava equipe, planejava a operação, conduzia o DDS e apresentava os resultados nas reuniões. Muito do jeito que eu penso um sistema hoje veio dessa época."></a>
-
-<br>
-
-<a href="https://lucasaraujo-dev.com/#ti"><img src="assets/ti.svg" width="100%" alt="Rede, suporte e infraestrutura na Vip Tecnologia, de 2024 a 2026: redes e cabeamento, infraestrutura, suporte técnico, manutenção de computadores e eletrônica."></a>
+<a href="https://lucasaraujo-dev.com"><img src="assets/topo.svg" width="100%" alt="Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para pequenas e médias empresas com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI."></a>
 
 <br>
 
@@ -32,11 +24,11 @@
   <a href="https://innobyteshop.com.br">Visitar a InnoByte Shop</a>
 </p>
 
-<a href="https://lucasaraujo-dev.com/#fora"><img src="assets/fora.svg" width="100%" alt="Meu inventário fora do trabalho: RPG, soulslike, anime, mangá, ficção científica, filmes da A24, thriller, rock, MPB, trilha de jogo, livros, podcast de negócios e homelab."></a>
+<a href="https://lucasaraujo-dev.com/#industria"><img src="assets/crachas.svg" width="100%" alt="De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de operação, contratado, de 2020 a 2024)."></a>
 
 <br>
 
-<a href="https://lucasaraujo-dev.com/#contato"><img src="assets/contato.svg" width="100%" alt="Me chama pra conversar: lucas@digivols.com.br, ou no LinkedIn. Eu mesmo respondo."></a>
+<a href="https://lucasaraujo-dev.com/#contato"><img src="assets/contato.svg" width="100%" alt="Me chama pra conversar: lucas@digivols.com.br, ou no LinkedIn. Sobre trabalho ou sobre um sistema, eu mesmo respondo."></a>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/lucass-hsa1/"><img src="assets/botao-linkedin.svg" width="24%" alt="LinkedIn"></a>

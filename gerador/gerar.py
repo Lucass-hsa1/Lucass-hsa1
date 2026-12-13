@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I não põe 
 
 from andar import marcha  # noqa: E402
 from nome import arcade  # noqa: E402
-from base import AQUI, SAIDA, F, Svg, assinatura, cometa, faiscas, imagem_b64, medir, quebrar, seta  # noqa: E402
+from base import AQUI, SAIDA, F, Svg, assinatura, cometa, faiscas, imagem_b64, medir, seta  # noqa: E402
 
 # ─── Temas (iguais aos [data-tema] do site) ─────────────────────────────────
 
@@ -35,39 +35,20 @@ FACULDADE = dict(fundo='#f3f4ef', cartao='#eaece5', cartao2='#e0e3db', borda='#c
 # Fontes de cada tema
 SERIF = F('fraunces', wght=600, opsz=72)       # em 144 o "e" fecha e parece "c" quando o GitHub reduz a arte
 SERIF_IT = F('fraunces-it', wght=600, opsz=72)
-SERIF_PEQ = F('fraunces', wght=600, opsz=36)
-SERIF_PEQ_IT = F('fraunces-it', wght=600, opsz=36)
 SANS = F('figtree', wght=400)
-SANS_MED = F('figtree', wght=500)
+PLACA = F('archivo', wght=820, wdth=118)    # letreiro dos crachás
+ARCHIVO = F('archivo', wght=400, wdth=100)
+ARCHIVO_MED = F('archivo', wght=600, wdth=100)
 SANS_FORTE = F('figtree', wght=600)
 MONO = F('mono', wght=400)
 MONO_MED = F('mono', wght=500)
-MONO_TIT = F('mono', wght=650)
-PLACA = F('archivo', wght=820, wdth=118)
-ARCHIVO = F('archivo', wght=400, wdth=100)
-ARCHIVO_MED = F('archivo', wght=600, wdth=100)
 OUTFIT = F('outfit', wght=600)
 GROTESK = F('grotesk', wght=400)
 GROTESK_MED = F('grotesk', wght=500)
 BRICOLAGE = F('bricolage', wght=720)
 
-SITE = 'https://lucasaraujo-dev.com'
-IMAGENS = os.path.join(AQUI, 'imagens')   # foto e prints copiados do site (public/img, public/sistemas)
 
 # ─── Conteúdo (os mesmos fatos do site, lib/content.ts) ──────────────────────
-
-RESUMO = ('Trabalhei cinco anos na indústria, passei pela TI e hoje faço sistemas. Fundei a Digivolution, estou '
-          'cursando Engenharia da Computação e, fora do trabalho, jogo RPG e cuido do meu homelab.')
-
-AREAS = [
-    ('PCP', 'Planejamento e controle da produção'),
-    ('PCM', 'Planejamento e controle da manutenção'),
-    ('Qualidade', 'Controle de qualidade'),
-    ('Expedição', 'Carregamento e saída do produto'),
-]
-ROTINA = ['Liderava equipe', 'Planejava a operação', 'Conduzia o DDS', 'Apresentava os resultados nas reuniões']
-
-FUNCOES_TI = ['redes e cabeamento', 'infraestrutura', 'suporte técnico', 'manutenção de computadores', 'eletrônica']
 
 SISTEMAS = [
     ('probarber', 'ProBarber Manager', 'Barbearias', 'probarbermanager.com.br'),
@@ -118,7 +99,7 @@ def parafusos(x, y, w, h, cor, r=3.2, d=9):
     return ''.join(out)
 
 
-# ─── 1. Topo: a trajetória como um git log ───────────────────────────────────
+# ─── 1. Topo: nome arcade e um neofetch ─────────────────────────────────────
 
 FRASES = [
     'Comecei na indústria. Hoje faço sistemas.',
@@ -127,79 +108,94 @@ FRASES = [
     'Estou cursando Engenharia da Computação.',
 ]
 
-# (cor, trilho, mensagem, detalhe, etiqueta) do mais novo pro mais antigo, como no git log
-LOG = [
-    (DIGI['destaque'], 0, 'fundador da Digivolution', None, 'HEAD -> hoje'),
-    (FACULDADE['destaque2'], 1, 'Engenharia da Computação', None, 'cursando'),
-    (TI['destaque'], 0, 'suporte e redes na Vip Tecnologia', '2024 – 2026', None),
-    (INDUSTRIA['destaque'], 0, 'analista de operação no Grupo Bauminas', '2020 – 2024', None),
-    (INDUSTRIA['destaque'], 0, 'portaria no Grupo Bauminas', 'terceirizado', None),
-    (INDUSTRIA['destaque'], 0, 'aprendizagem industrial no SENAI', 'o começo', None),
-]
+
+def contribuicoes():
+    with open(os.path.join(AQUI, 'contribuicoes.json'), encoding='utf-8') as f:
+        return json.load(f)
 
 
-def git_log(s, x, y, w, h, t, ciclo=15):
+def info_neofetch():
+    total = f'{contribuicoes()["total"]:,}'.replace(',', '.')
+    return [
+        ('cargo', 'fundador da Digivolution'),
+        ('clientes', 'pequenas e médias empresas'),
+        ('stack', 'TypeScript · Next.js'),
+        ('', 'Prisma · PostgreSQL'),
+        ('ia', 'no código e nos produtos'),
+        ('infra', 'servidores próprios'),
+        ('commits', f'{total} no último ano'),
+        ('estuda', 'Engenharia da Computação'),
+        ('origem', 'indústria · TI · sistemas'),
+    ]
+
+
+def neofetch(s, x, y, w, h, t, ciclo=16.0):
+    """Terminal rodando neofetch: a assinatura em pixel art no lugar do logo da distro e os dados ao lado."""
+    fim = ciclo - .8
     o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{t["cartao"]}" stroke="{t["borda2"]}" '
          f'stroke-width="1.2"/>', f'<path d="M{x} {y + 38}h{w}" stroke="{t["borda"]}"/>']
     o += [f'<circle cx="{x + 20 + i * 15}" cy="{y + 19}" r="4.5" fill="{t["borda2"]}"/>' for i in range(3)]
-    o.append(s.texto(x + w / 2, y + 24, '~/vida', MONO, 12.5, t['cinza'], ancora='middle'))
-    o.append(s.linha(x + 22, y + 72, [('$ ', MONO_MED, t['destaque']), ('git log --graph --oneline', MONO, t['texto'])], 14))
-    passo = (h - 150) / (len(LOG) - 1)
-    lx = [x + 34, x + 62]
-    ys = [y + 108 + i * passo for i in range(len(LOG))]
-    n = len(LOG)
-    # instante em que cada commit aparece: do mais antigo (embaixo) pro mais novo
-    quando = {i: .6 + (n - 1 - i) * .55 for i in range(n)}
-    fim = ciclo - .8
-    # trilho principal, desenhando de baixo pra cima
-    principal = [i for i in range(n) if LOG[i][1] == 0]
-    y_top, y_bot = ys[principal[0]], ys[principal[-1]] + 26
-    o.append(f'<path d="M{lx[0]} {y_bot:.1f}V{y_top:.1f}" stroke="{t["borda2"]}" stroke-width="2.5" '
-             f'stroke-linecap="round"/>')
-    o.append(f'<path d="M{lx[0]} {y_bot:.1f}V{y_top:.1f}" stroke="{t["texto2"]}" stroke-width="2.5" '
-             f'stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
-             + anim('stroke-dashoffset', [1, 1, 0, 0, 1], ciclo, [0, .3, quando[0], fim, ciclo]) + '</path>')
-    # trilho da faculdade: paralelo, some pra baixo (corre junto, sem ponto de partida inventado)
-    yf = ys[1]
-    s.defs.append(f'<linearGradient id="paralelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" '
-                  f'stop-color="{FACULDADE["destaque2"]}"/><stop offset="1" stop-color="{FACULDADE["destaque2"]}" '
-                  f'stop-opacity="0"/></linearGradient>')
-    o.append(f'<rect x="{lx[1] - 1.25}" y="{yf:.1f}" width="2.5" height="{passo * 2.4:.1f}" fill="url(#paralelo)" '
-             f'opacity="0">' + anim('opacity', [0, 0, 1, 1, 0], ciclo, [0, quando[1] - .3, quando[1], fim, ciclo])
-             + '</rect>')
-    for i, (cor, trilho, msg, det, tag) in enumerate(LOG):
-        cx, cy = lx[trilho], ys[i]
-        t0 = quando[i]
-        tx = x + 88
-        partes = []
-        if tag:
-            tw = medir(tag, MONO, 12) + 16
-            partes.append(f'<rect x="{tx}" y="{cy - 12}" width="{tw:.1f}" height="22" rx="11" fill="none" '
-                          f'stroke="{cor}" stroke-width="1.2"/>' + s.texto(tx + 8, cy + 3.5, tag, MONO, 12, cor))
-            tx += tw + 10
-        partes.append(s.texto(tx, cy + 5, msg, MONO, 14, t['texto']))
-        if det:
-            partes.append(s.texto(x + w - 22, cy + 5, det, MONO, 12.5, t['cinza'], ancora='end'))
-        o.append(f'<g opacity="0">' + anim('opacity', [0, 0, 1, 1, 0], ciclo, [0, t0, t0 + .25, fim, ciclo])
-                 + f'<animateTransform attributeName="transform" type="translate" values="-10 0;-10 0;0 0;0 0" '
-                   f'keyTimes="0;{t0 / ciclo:.4f};{(t0 + .35) / ciclo:.4f};1" dur="{ciclo}s" repeatCount="indefinite"/>'
-                 + ''.join(partes) + '</g>')
-        o.append(f'<circle cx="{cx}" cy="{cy:.1f}" r="7" fill="{t["cartao"]}" stroke="{cor}" stroke-width="2.6" '
-                 f'opacity="0">' + anim('opacity', [0, 0, 1, 1, 0], ciclo, [0, t0, t0 + .1, fim, ciclo]) + '</circle>')
-        if i == 0:   # HEAD pulsando
-            o.append(f'<circle cx="{cx}" cy="{cy:.1f}" r="7" fill="none" stroke="{cor}" stroke-width="2">'
-                     f'<animate attributeName="r" values="7;17" dur="1.8s" repeatCount="indefinite"/>'
-                     f'<animate attributeName="opacity" values=".9;0" dur="1.8s" repeatCount="indefinite"/></circle>'
-                     f'<circle cx="{cx}" cy="{cy:.1f}" r="3.2" fill="{cor}"/>')
+    o.append(s.texto(x + w / 2, y + 24, 'lucas@digivolution: ~', MONO, 12.5, t['cinza'], ancora='middle'))
+
+    def surge(t0, corpo):
+        return (f'<g opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, t0, fim], discreto=True) + corpo + '</g>')
+    # comando sendo digitado
+    cy = y + 72
+    cmd = 'neofetch'
+    cw = medir(cmd, MONO, 14) + 2
+    cid = s.novo_id('cmd')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x + 40}" y="{cy - 18}" height="26" width="0">'
+                  + anim('width', [0, 0, round(cw, 1), round(cw, 1), 0], ciclo, [0, .3, .8, fim, ciclo]) + '</rect></clipPath>')
+    o.append(s.texto(x + 22, cy, '$', MONO_MED, 14, t['destaque']))
+    o.append(f'<g clip-path="url(#{cid})">' + s.texto(x + 40, cy, cmd, MONO, 14, t['texto']) + '</g>')
+    # assinatura em pixel art, acendendo na ordem em que é escrita
+    with open(os.path.join(AQUI, 'assinatura-pixel.json'), encoding='utf-8') as f:
+        pix = json.load(f)
+    px = 4.1
+    lx, ly = x + 22, y + 104
+    lado = px - .7
+
+    def quadrados(lista):
+        return ''.join(f'M{lx + c * px:.1f} {ly + r * px:.1f}h{lado:.1f}v{lado:.1f}h{-lado:.1f}z' for c, r, _ in lista)
+    o.append(f'<path d="{quadrados(pix["pixels"])}" fill="{t["destaque"]}" opacity=".1"/>')
+    n = 24
+    for k in range(n):
+        grupo = [p for p in pix['pixels'] if k / n <= p[2] < (k + 1) / n or (k == n - 1 and p[2] == 1)]
+        if grupo:
+            o.append(surge(1.0 + k / n * 1.8, f'<path d="{quadrados(grupo)}" fill="{t["destaque"]}"/>'))
+    # dados
+    tx, ty, lh = x + 214, y + 112, 26
+    col = medir('clientes  ', MONO, 13.5)
+    linhas = [s.linha(tx, ty, [('lucas', MONO_MED, t['destaque']), ('@', MONO_MED, t['texto']),
+                                ('digivolution', MONO_MED, DIGI['destaque'])], 14),
+              s.texto(tx, ty + lh, '-' * 18, MONO, 13.5, t['borda2'])]
+    for i, (rot, valor) in enumerate(info_neofetch()):
+        yy = ty + (i + 2) * lh
+        linhas.append((s.texto(tx, yy, rot, MONO_MED, 13.5, t['destaque']) if rot else '')
+                      + s.texto(tx + col, yy, valor, MONO, 13.5, t['texto2']))
+    for i, l in enumerate(linhas):
+        o.append(surge(1.2 + i * .13, l))
+    # os blocos de cor do neofetch: as cores das etapas
+    by = ty + (len(linhas) - 1) * lh + 22
+    cores = [LUCAS['destaque'], INDUSTRIA['destaque'], TI['destaque'], DIGI['destaque'], FACULDADE['destaque'],
+             LUCAS['destaque2'], DIGI['destaque2'], t['texto']]
+    o.append(surge(1.2 + len(linhas) * .13, ''.join(
+        f'<rect x="{tx + k * 30}" y="{by}" width="26" height="16" rx="2" fill="{c}"/>' for k, c in enumerate(cores))))
+    # prompt esperando
+    py = y + h - 30
+    o.append(surge(1.4 + len(linhas) * .13, s.texto(x + 22, py, '$', MONO_MED, 14, t['destaque'])
+                   + f'<rect x="{x + 40}" y="{py - 13}" width="9" height="17" fill="{t["texto"]}" class="pisca" '
+                     f'style="animation-duration:1.1s"/>'))
     return ''.join(o)
 
 
 def topo():
     t = LUCAS
-    W, H = 1200, 600
-    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Comecei na indústria e hoje faço sistemas: SENAI, portaria e '
-                  'analista de operação no Grupo Bauminas, suporte e redes na Vip Tecnologia e hoje fundador da Digivolution, '
-                  'cursando Engenharia da Computação.', fundo=t['fundo'], borda=t['borda'])
+    W, H = 1200, 574
+    s = Svg(W, H, 'Lucas Araújo, 25 anos, Minas Gerais. Fundador da Digivolution: faço sistemas para pequenas e médias '
+                  'empresas com TypeScript, Next.js, Prisma e PostgreSQL, com IA no código e nos produtos. 8.505 '
+                  'contribuições no último ano. Cursando Engenharia da Computação. Vim da indústria e da TI.',
+            fundo=t['fundo'], borda=t['borda'])
     s.add(faiscas(random.Random(11), 60, 0, 0, W, H, t['destaque']))
     ass, larg = assinatura(s, X0 - 4, 40, 64, t['destaque'], ciclo=11, atraso=.3)
     s.add(ass, s.texto(X0 + larg + 18, 84, 'lucasaraujo-dev.com', MONO, 15, t['cinza']))
@@ -228,270 +224,11 @@ def topo():
               f'keyTimes="{";".join(map(str, kt))}" dur="{ciclo}s" begin="{ini}s" repeatCount="indefinite"/></rect></g>')
     s.add('</g>')
 
-    # legenda das cores
-    x = X0
-    s.add('<g class="aparece" style="animation-delay:.8s">')
-    for rot, c in (('indústria', INDUSTRIA['destaque']), ('TI', TI['destaque']), ('Digivolution', DIGI['destaque']),
-                   ('faculdade', FACULDADE['destaque2'])):
-        s.add(f'<circle cx="{x + 5}" cy="{512}" r="5" fill="{c}"/>', s.texto(x + 16, 517, rot, MONO, 13, t['cinza']))
-        x += 16 + medir(rot, MONO, 13) + 26
-    s.add(s.texto(X0, 548, 'cada etapa tem a sua cor, é só descer', MONO, 13, t['borda2']), '</g>')
-    s.add('<g class="aparece" style="animation-delay:.3s">', git_log(s, 600, 52, 528, 496, t), '</g>')
+    s.add('<g class="aparece" style="animation-delay:.3s">', neofetch(s, 600, 52, 528, 470, t), '</g>')
     s.salvar('topo.svg')
 
 
-# ─── 2. Indústria: os crachás e o quadro andon ──────────────────────────────
-
-CRACHAS = [
-    ('SENAI', 'APRENDIZ', 'aprendizagem industrial', False),
-    ('GRUPO BAUMINAS', 'PORTARIA', 'terceirizado · 1 ano', True),
-    ('GRUPO BAUMINAS', 'ANALISTA DE\nOPERAÇÃO', 'contratado · 2020 – 2024', True),
-]
-
-
-def capacete(x, y, cor):
-    return (f'<path d="M{x - 20} {y + 6}h40M{x - 17} {y + 6}a17 17 0 0 1 34 0" fill="{cor}" stroke="{cor}" '
-            f'stroke-width="3" stroke-linejoin="round"/><path d="M{x - 4} {y - 11}v-4h8v4" fill="none" stroke="{cor}" '
-            f'stroke-width="2.2"/><path d="M{x - 22} {y + 7}h44" stroke="{cor}" stroke-width="4" stroke-linecap="round"/>')
-
-
-def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
-    """Crachá pendurado no cordão, balançando a partir do gancho (gx, gy)."""
-    w, h = 238, 300
-    queda = 70
-    bx, by = gx - w / 2, gy + queda
-    rnd = random.Random(60 + k)
-    ang = 2.4 + k * .4
-    dur = 3.6 + k * .55
-    o = [f'<g><animateTransform attributeName="transform" type="rotate" '
-         f'values="{-ang} {gx} {gy};{ang} {gx} {gy};{-ang} {gx} {gy}" dur="{dur:.2f}s" begin="{-k * 1.3:.1f}s" '
-         f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>',
-         f'<path d="M{gx - 26} {gy}L{gx - 7} {by - 8}M{gx + 26} {gy}L{gx + 7} {by - 8}" stroke="{t["destaque"]}" '
-         f'stroke-width="9" stroke-linecap="round"/>',
-         f'<rect x="{gx - 10}" y="{by - 14}" width="20" height="16" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
-         f'stroke-width="1.4"/>',
-         f'<rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16" fill="#fbfaf6" stroke="{t["texto"]}" stroke-width="2"/>']
-    faixa = t['destaque'] if laranja else t['texto']
-    cid = s.novo_id('cr')
-    s.defs.append(f'<clipPath id="{cid}"><rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16"/></clipPath>')
-    o.append(f'<g clip-path="url(#{cid})"><rect x="{bx}" y="{by}" width="{w}" height="64" fill="{faixa}"/></g>')
-    o.append(f'<rect x="{gx - 22}" y="{by + 12}" width="44" height="9" rx="4.5" fill="#fbfaf6" stroke="{t["texto"]}" '
-             f'stroke-width="1.2"/>')
-    o.append(s.texto(gx, by + 50, empresa, PLACA, 15 if len(empresa) > 6 else 19, '#ffffff', ancora='middle', espaco=.02))
-    o.append(f'<rect x="{bx + 22}" y="{by + 84}" width="66" height="76" rx="8" fill="{t["cartao"]}" '
-             f'stroke="{t["borda2"]}"/>' + capacete(bx + 55, by + 124, t['texto2']))
-    o.append(s.texto(bx + 102, by + 104, 'NOME', MONO, 10.5, t['cinza']))
-    o.append(s.texto(bx + 102, by + 124, 'Lucas', ARCHIVO_MED, 17, t['texto']))
-    o.append(s.texto(bx + 102, by + 145, 'Araújo', ARCHIVO_MED, 17, t['texto']))
-    if '\n' in cargo:   # cargo em duas linhas: a primeira menor, por cima
-        antes, cargo = cargo.split('\n')
-        o.append(s.texto(bx + 22, by + 181, antes, PLACA, 15, t['texto2'], espaco=.02))
-        o.append(s.texto(bx + 22, by + 208, cargo, PLACA, 25, t['texto'], espaco=-.01))
-        o.append(s.texto(bx + 22, by + 230, linha, ARCHIVO, 14, t['cinza']))
-    else:
-        o.append(s.texto(bx + 22, by + 198, cargo, PLACA, 27 if len(cargo) < 9 else 25, t['texto'], espaco=-.01))
-        o.append(s.texto(bx + 22, by + 222, linha, ARCHIVO, 14, t['cinza']))
-    # código de barras
-    x = bx + 22
-    while x < bx + w - 26:
-        lw = rnd.choice((1.2, 1.2, 2.2, 3.4))
-        o.append(f'<rect x="{x:.1f}" y="{by + 244}" width="{lw}" height="34" fill="{t["texto"]}"/>')
-        x += lw + rnd.choice((1.6, 2.4, 3.2))
-    o.append('</g>')
-    return ''.join(o)
-
-
-def torre(x, y, k, t):
-    """Torre de luz do andon: verde quase sempre, âmbar de vez em quando."""
-    cores = ['#e5484d', '#ffb020', '#30c86b']
-    ciclo = 6 + k * 1.3
-    o = [f'<rect x="{x - 3}" y="{y + 84}" width="6" height="26" fill="#55504a"/>',
-         f'<rect x="{x - 16}" y="{y + 108}" width="32" height="7" rx="2" fill="#55504a"/>']
-    for i, c in enumerate(cores):
-        yy = y + i * 28
-        ligada = {0: [0, 0, 0, 0], 1: [0, 1, 0, 0], 2: [1, 0, 1, 1]}[i]
-        tempos = [0, ciclo * (.55 + k * .05), ciclo * (.7 + k * .05), ciclo]
-        o.append(f'<rect x="{x - 14}" y="{yy}" width="28" height="26" rx="5" fill="{c}" opacity=".18"/>')
-        o.append(f'<rect x="{x - 14}" y="{yy}" width="28" height="26" rx="5" fill="{c}" opacity="0">'
-                 + anim('opacity', ligada, ciclo, tempos, discreto=True) + '</rect>')
-    return ''.join(o)
-
-
-def industria():
-    t = INDUSTRIA
-    W, H = 1200, 1072
-    s = Svg(W, H, 'Cinco anos de chão de fábrica: SENAI, portaria no Grupo Bauminas como terceirizado e analista de operação como '
-                  'contratado, de 2020 a 2024, passando por PCP, PCM, qualidade e expedição. Muito do jeito que eu penso '
-                  'um sistema hoje veio dessa época.', fundo=t['fundo'], borda=t['borda2'])
-    s.defs.append(f'<pattern id="papel" width="22" height="22" patternUnits="userSpaceOnUse">'
-                  f'<circle cx="2" cy="2" r=".9" fill="{t["borda2"]}" opacity=".55"/></pattern>')
-    s.add(f'<rect width="{W}" height="{H}" fill="url(#papel)"/>')
-    s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'SENAI · Grupo Bauminas', MONO, 14, t['cinza']),
-          s.texto(X0 - 3, 170, 'Cinco anos de', PLACA, 70, t['texto'], espaco=-.02),
-          s.linha(X0 - 3, 244, [('chão de fábrica', PLACA, t['destaque']), ('.', PLACA, t['texto'])], 70, espaco=-.02),
-          '</g>')
-    corpo, _ = s.paragrafo(X0, 296, 'Fiz o SENAI, entrei no Grupo Bauminas pela portaria e depois fui contratado como '
-                                    'analista de operação. Muito do jeito que eu penso um sistema hoje veio dessa época.',
-                           ARCHIVO, 19, t['texto2'], 780, 1.5, max_linhas=2)
-    s.add('<g class="sobe" style="animation-delay:.2s">', corpo, '</g>')
-
-    # trilho com ganchos e os três crachás
-    yt = 372
-    s.add(f'<rect x="{X0}" y="{yt - 7}" width="{X1 - X0}" height="14" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
-          f'stroke-width="1.6"/>', parafusos(X0, yt - 7, X1 - X0, 14, t['texto'], 2.4, 7))
-    for k, (emp, cargo, linha, lar) in enumerate(CRACHAS):
-        gx = 600 + (k - 1) * 340
-        s.add(f'<circle cx="{gx}" cy="{yt}" r="5" fill="{t["fundo"]}" stroke="{t["texto"]}" stroke-width="2"/>',
-              f'<g class="sobe" style="animation-delay:{.3 + k * .12:.2f}s">',
-              cracha(s, gx, yt, k, emp, cargo, linha, lar, t), '</g>')
-
-    # quadro andon com as quatro áreas
-    y = 800
-    s.add(f'<rect x="{X0}" y="{y}" width="{X1 - X0}" height="196" rx="10" fill="{t["texto"]}"/>',
-          s.texto(X0 + 24, y + 30, 'QUADRO ANDON · ÁREAS POR ONDE EU PASSEI', MONO, 12, '#a9a297'))
-    for i in range(3):
-        s.add(f'<circle cx="{X1 - 30 - i * 16}" cy="{y + 25}" r="4" fill="{["#30c86b", "#ffb020", "#e5484d"][i]}" '
-              f'opacity=".8"/>')
-    cw = (X1 - X0 - 48) / 4
-    for k, (sigla, nome) in enumerate(AREAS):
-        x = X0 + 24 + k * cw
-        s.add(f'<rect x="{x:.1f}" y="{y + 48}" width="{cw - 14:.1f}" height="128" rx="8" fill="#26231e" '
-              f'stroke="#3a362f"/>', torre(x + 34, y + 60, k, t),
-              s.texto(x + 72, y + 92, sigla, PLACA, 22, '#ffffff', espaco=-.01))
-        for i, l in enumerate(quebrar(nome, ARCHIVO, 13, cw - 100)):
-            s.add(s.texto(x + 72, y + 116 + i * 18, l, ARCHIVO, 13, '#b9b2a6'))
-    # rotina
-    y2 = y + 196 + 30
-    x = X0
-    for i, item in enumerate(ROTINA):
-        lw = medir(item, ARCHIVO_MED, 15) + 50
-        s.add(f'<rect x="{x:.1f}" y="{y2 - 21}" width="{lw:.1f}" height="30" rx="15" fill="{t["cartao"]}" '
-              f'stroke="{t["texto"]}" stroke-width="1.5"/>',
-              f'<path d="M{x + 14:.1f} {y2 - 6}l4 4 8 -9" fill="none" stroke="{t["destaque"]}" stroke-width="2.4" '
-              f'stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
-              + anim('stroke-dashoffset', [1, 1, 0, 0, 1], 9, [0, .5 + i * .6, .8 + i * .6, 8.5, 9]) + '</path>',
-              s.texto(x + 34, y2 - 1, item, ARCHIVO_MED, 15, t['texto']))
-        x += lw + 12
-    assert x < X1 + 12, x
-    s.salvar('industria.svg')
-
-
-# ─── 3. TI: mapa da rede ─────────────────────────────────────────────────────
-
-def icone_rede(tipo, x, y, t):
-    c, d = t['texto2'], t['destaque']
-    tr = f'fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
-    if tipo == 'roteador':
-        return (f'<g {tr}><rect x="{x - 30}" y="{y - 10}" width="60" height="22" rx="5" fill="{t["cartao2"]}"/>'
-                f'<path d="M{x - 18} {y - 10}l-6 -18M{x + 18} {y - 10}l6 -18"/></g>'
-                + ''.join(f'<circle cx="{x - 16 + i * 10}" cy="{y + 1}" r="2" fill="{d}" class="pisca" '
-                          f'style="animation-duration:{.6 + i * .25:.2f}s"/>' for i in range(4)))
-    if tipo == 'switch':
-        return (f'<g {tr}><rect x="{x - 44}" y="{y - 14}" width="88" height="28" rx="5" fill="{t["cartao2"]}"/></g>'
-                + ''.join(f'<rect x="{x - 36 + i * 9}" y="{y - 5}" width="6" height="8" rx="1" fill="{t["fundo"]}" '
-                          f'stroke="{t["borda2"]}"/><rect x="{x - 36 + i * 9}" y="{y - 10}" width="6" height="2" '
-                          f'fill="{d if i % 3 else "#ffb020"}" class="pisca" style="animation-duration:'
-                          f'{.4 + (i * 37 % 10) / 9:.2f}s"/>' for i in range(9)))
-    if tipo == 'pc':
-        return (f'<g {tr}><rect x="{x - 24}" y="{y - 20}" width="48" height="32" rx="4" fill="{t["cartao2"]}"/>'
-                f'<path d="M{x - 10} {y + 20}h20M{x} {y + 12}v8"/></g>'
-                f'<path d="M{x - 15} {y - 6}h18M{x - 15} {y + 1}h26" stroke="{d}" stroke-width="2" stroke-linecap="round" '
-                f'opacity=".8"/>')
-    if tipo == 'manutencao':
-        return (f'<g {tr}><rect x="{x - 22}" y="{y - 24}" width="34" height="46" rx="4" fill="{t["cartao2"]}"/>'
-                f'<path d="M{x - 14} {y - 14}h18M{x - 14} {y - 7}h18"/>'
-                f'<path d="M{x + 22} {y + 2}l-12 12a3 3 0 0 0 4 4l12-12a6 6 0 0 0 7-8l-4 4-3-1-1-3 4-4a6 6 0 0 0-8 7z" '
-                f'fill="{t["fundo"]}" stroke="{d}"/></g>')
-    if tipo == 'chip':
-        pinos = ''.join(f'<path d="M{x - 12 + i * 8} {y - 22}v-6M{x - 12 + i * 8} {y + 22}v6M{x - 22} {y - 12 + i * 8}h-6'
-                        f'M{x + 22} {y - 12 + i * 8}h6"/>' for i in range(4))
-        return (f'<g {tr}><rect x="{x - 22}" y="{y - 22}" width="44" height="44" rx="5" fill="{t["cartao2"]}"/>{pinos}'
-                f'</g><rect x="{x - 9}" y="{y - 9}" width="18" height="18" rx="2" fill="{d}" opacity=".85">'
-                f'<animate attributeName="opacity" values=".35;.9;.35" dur="2.4s" repeatCount="indefinite"/></rect>')
-    return ''
-
-
-def ti():
-    t = TI
-    W, H = 1200, 640
-    s = Svg(W, H, 'TI: suporte e redes na Vip Tecnologia, de 2024 a 2026. Redes e cabeamento, infraestrutura, '
-                  'suporte técnico, manutenção de computadores e eletrônica.', fundo=t['fundo'], borda=t['borda2'])
-    s.defs.append(f'<pattern id="pontos" width="20" height="20" patternUnits="userSpaceOnUse">'
-                  f'<circle cx="1" cy="1" r="1" fill="{t["borda2"]}"/></pattern>')
-    s.add(f'<rect width="{W}" height="{H}" fill="url(#pontos)" opacity=".8"/>')
-    s.add('<g class="sobe" style="animation-delay:.1s">',
-          s.texto(X0, 92, 'Vip Tecnologia · 2024 a 2026', MONO, 14, t['cinza']),
-          s.texto(X0 - 2, 160, 'Rede, suporte', MONO_TIT, 46, t['texto'], espaco=-.045),
-          s.linha(X0 - 2, 214, [('e ', MONO_TIT, t['texto']), ('infraestrutura', MONO_TIT, t['destaque']),
-                                ('.', MONO_TIT, t['texto'])], 46, espaco=-.045), '</g>')
-    corpo, _ = s.paragrafo(X0, 262, 'Antes de fazer sistema, eu cuidava do que precisa estar de pé pra qualquer sistema '
-                                    'rodar.', MONO, 15, t['texto2'], 440, 1.6, max_linhas=3)
-    s.add('<g class="sobe" style="animation-delay:.2s">', corpo, '</g>')
-    # boot no estilo systemd, em laço
-    ciclo = 12
-    y = 372
-    cw = medir('m', MONO, 15)
-    s.add(f'<rect x="{X0}" y="{y - 30}" width="452" height="{len(FUNCOES_TI) * 34 + 36}" rx="10" fill="{t["cartao"]}" '
-          f'stroke="{t["borda2"]}" stroke-width="1.2"/>')
-    for i, f in enumerate(FUNCOES_TI):
-        yy = y + i * 34
-        t0 = .6 + i * .5
-        s.add(f'<g opacity="0">' + anim('opacity', [0, 1, 0], ciclo, [0, t0, ciclo - .6], discreto=True),
-              s.texto(X0 + 20, yy, '[', MONO, 15, t['cinza']), s.texto(X0 + 20 + 3.5 * cw, yy, 'OK', MONO_MED, 15,
-                                                                       t['destaque'], ancora='middle'),
-              s.texto(X0 + 20 + 6 * cw, yy, ']', MONO, 15, t['cinza']),
-              s.texto(X0 + 20 + 8 * cw, yy, f, MONO, 15, t['texto']), '</g>')
-        s.add(f'<g opacity="0">' + anim('opacity', [0, 1, 0, 0], ciclo, [0, t0 - .45, t0, ciclo], discreto=True),
-              s.texto(X0 + 20, yy, '[', MONO, 15, t['cinza']), s.texto(X0 + 20 + 3.5 * cw, yy, '....', MONO, 15, '#ffb020',
-                                                                       ancora='middle'),
-              s.texto(X0 + 20 + 6 * cw, yy, ']', MONO, 15, t['cinza']),
-              s.texto(X0 + 20 + 8 * cw, yy, f, MONO, 15, t['cinza']), '</g>')
-
-    # mapa da rede
-    nos = {
-        'nuvem': (850, 96), 'roteador': (850, 196), 'switch': (850, 310),
-        'pc': (660, 470), 'manutencao': (850, 490), 'chip': (1040, 470),
-    }
-    rotulos = {'roteador': 'redes', 'switch': 'infraestrutura', 'pc': 'suporte técnico',
-               'manutencao': 'manutenção', 'chip': 'eletrônica'}
-    ligacoes = [('nuvem', 'roteador'), ('roteador', 'switch'), ('switch', 'pc'), ('switch', 'manutencao'),
-                ('switch', 'chip')]
-    s.add('<g class="aparece" style="animation-delay:.3s">')
-    for k, (a, b) in enumerate(ligacoes):
-        (x1, y1), (x2, y2) = nos[a], nos[b]
-        y1 += 16 if a != 'nuvem' else 20
-        y2 -= 26
-        meio = (y1 + y2) / 2
-        d = f'M{x1} {y1}C{x1} {meio:.0f} {x2} {meio:.0f} {x2} {y2}'
-        pid = f'lig{k}'
-        s.add(f'<path id="{pid}" d="{d}" fill="none" stroke="{t["borda2"]}" stroke-width="2.2"/>',
-              f'<path d="{d}" fill="none" stroke="{t["destaque"]}" stroke-width="2.2" opacity=".35" '
-              f'stroke-dasharray="2 8"><animate attributeName="stroke-dashoffset" values="10;0" dur=".7s" '
-              f'repeatCount="indefinite"/></path>')
-        for j in range(2):
-            s.add(f'<circle r="3.4" fill="{t["destaque2"] if j == 0 else t["texto"]}">'
-                  f'<animateMotion dur="{1.6 + k * .2:.1f}s" begin="{-(k * .37 + j * .9):.2f}s" repeatCount="indefinite" '
-                  f'keyPoints="{"0;1" if j == 0 else "1;0"}" keyTimes="0;1" calcMode="linear"><mpath href="#{pid}"/>'
-                  f'</animateMotion></circle>')
-    s.add(s.texto(nos['switch'][0] + 112, (nos['switch'][1] + nos['chip'][1]) / 2 - 4, 'cabeamento', MONO, 12.5,
-                  t['cinza']))
-    cx, cy = nos['nuvem']
-    s.add(f'<path d="M{cx - 34} {cy + 18}a16 16 0 0 1 2 -31a22 22 0 0 1 41 -6a17 17 0 0 1 25 23a13 13 0 0 1 -6 14z" '
-          f'fill="{t["cartao2"]}" stroke="{t["texto2"]}" stroke-width="2" stroke-linejoin="round"/>',
-          s.texto(cx + 2, cy + 8, 'internet', MONO, 11.5, t['cinza'], ancora='middle'))
-    for nome, (x, y) in nos.items():
-        if nome == 'nuvem':
-            continue
-        s.add(f'<circle cx="{x}" cy="{y}" r="44" fill="{t["destaque"]}" opacity=".06"/>',
-              icone_rede(nome, x, y, t),
-              s.texto(x, y + 46, rotulos[nome], MONO, 12.5, t['texto2'], ancora='middle')
-              if nome in ('pc', 'manutencao', 'chip') else
-              s.texto(x + (56 if nome == 'switch' else 44), y + 5, rotulos[nome], MONO, 12.5, t['texto2']))
-    s.add('</g>')
-    s.salvar('ti.svg')
-
-
-# ─── 4. Digivolution: a cidade das contribuições ────────────────────────────
+# ─── 2. Digivolution: a cidade das contribuições ────────────────────────────
 
 def cidade(s, ox, oy, t, ax=11.4, ay=2.5, bx=5.2, by=5.6, alt_max=88):
     """Contribuições do último ano em barras 3D (uma por dia). Semana a semana elas acendem da esquerda pra direita."""
@@ -614,7 +351,7 @@ def digivolution():
     s.salvar('digivolution.svg')
 
 
-# ─── 5. Faculdade: contador de 4 bits ────────────────────────────────────────
+# ─── 3. Faculdade: contador de 4 bits ────────────────────────────────────────
 
 SEGMENTOS = {   # 7 segmentos: quais acendem em cada dígito hexadecimal
     0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg',
@@ -722,7 +459,7 @@ def faculdade():
     s.salvar('faculdade.svg')
 
 
-# ─── 6. Projetos: cartões de repositório ────────────────────────────────────
+# ─── 4. Projetos: cartões de repositório ────────────────────────────────────
 
 def arte_gambito(s, x, y, w, h, t):
     lado = 26
@@ -844,91 +581,92 @@ def projetos():
     s.salvar('projetos.svg')
 
 
-# ─── 7. Fora do trabalho: o inventário ──────────────────────────────────────
+# ─── 5. De onde eu vim: os crachás ──────────────────────────────────────────
 
-ICONES = {
-    'jogo': '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16'
-            'a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 '
-            '3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/>',
-    'espada': '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
-    'tv': '<rect width="20" height="15" x="2" y="7" rx="2"/><path d="M17 2l-5 5-5-5"/>',
-    'manga': '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
-    'foguete': '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>'
-               '<path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>'
-               '<path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
-    'filme': '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9'
-             'M12.4 3.4l3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
-    'olho': '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-    'disco': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M12 6a6 6 0 0 0-6 6"/>',
-    'musica': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-    'fone': '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 '
-            '1-2-2v-3a2 2 0 0 1 2-2h3"/>',
-    'livro': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-    'mic': '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
-    'servidor': '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/>'
-                '<path d="M6 6h.01M6 18h.01"/>',
-}
-
-INVENTARIO = [
-    ('RPG', 'Jogos', 'jogo'), ('soulslike', 'Jogos', 'espada'), ('anime', 'Anime e mangá', 'tv'),
-    ('mangá', 'Anime e mangá', 'manga'), ('ficção científica', 'Filmes', 'foguete'), ('filmes da A24', 'Filmes', 'filme'),
-    ('thriller', 'Filmes', 'olho'), ('rock', 'Música', 'disco'), ('MPB', 'Música', 'musica'),
-    ('trilha de jogo', 'Música', 'fone'), ('livros', 'Leitura', 'livro'), ('podcast de negócios', 'Leitura', 'mic'),
-    ('homelab', 'Homelab', 'servidor'),
+CRACHAS = [
+    ('SENAI', 'APRENDIZ', 'aprendizagem industrial', False),
+    ('GRUPO BAUMINAS', 'PORTARIA', 'terceirizado · 1 ano', True),
+    ('GRUPO BAUMINAS', 'ANALISTA DE\nOPERAÇÃO', 'contratado · 2020 – 2024', True),
 ]
 
 
-def fora():
-    t = LUCAS
-    W, H = 1200, 470
-    s = Svg(W, H, 'Fora do trabalho, o meu inventário: RPG, soulslike, anime, mangá, ficção científica, filmes da A24, '
-                  'thriller, rock, MPB, trilha de jogo, livros, podcast de negócios e homelab.',
-            fundo=t['fundo'], borda=t['borda'])
-    s.add(faiscas(random.Random(41), 30, 0, 0, W, H, t['destaque']))
-    s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'Fora do trabalho', MONO, 14, t['cinza']),
-          s.linha(X0 - 3, 160, [('Meu ', SERIF, t['texto']), ('inventário', SERIF_IT, t['destaque'])], 62, espaco=-.025),
-          '</g>')
-    cols, lado, gap = 7, 76, 10
-    ox, oy = X0, 206
-    passo = 1.5
-    ciclo = passo * len(INVENTARIO)
-    tempos = [i * passo for i in range(len(INVENTARIO))] + [ciclo]
-    pos = []
-    for i in range(cols * 2):
-        x = ox + (i % cols) * (lado + gap)
-        y = oy + (i // cols) * (lado + gap)
-        pos.append((x, y))
-        s.add(f'<rect x="{x}" y="{y}" width="{lado}" height="{lado}" rx="10" fill="{t["cartao"]}" stroke="{t["borda2"]}" '
-              f'stroke-width="1.3"/><rect x="{x + 3}" y="{y + 3}" width="{lado - 6}" height="{lado - 6}" rx="8" '
-              f'fill="none" stroke="{t["borda"]}"/>')
-        if i < len(INVENTARIO):
-            _, _, ic = INVENTARIO[i]
-            s.add(f'<g transform="translate({x + lado / 2 - 15} {y + lado / 2 - 15}) scale(1.25)" fill="none" '
-                  f'stroke="{t["destaque"]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-                  f'{ICONES[ic]}</g>')
-    xs = [f'{x - 4}' for x, _ in pos[:len(INVENTARIO)]]
-    ys = [f'{y - 4}' for _, y in pos[:len(INVENTARIO)]]
-    s.add(f'<rect x="{xs[0]}" y="{ys[0]}" width="{lado + 8}" height="{lado + 8}" rx="13" fill="none" '
-          f'stroke="{t["destaque2"]}" stroke-width="2.6">'
-          + anim('x', xs + xs[:1], ciclo, tempos, discreto=True) + anim('y', ys + ys[:1], ciclo, tempos, discreto=True)
-          + '</rect>')
-    # painel do item selecionado
-    px, py, pw, ph = 720, 206, X1 - 720, 162
-    s.add(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="14" fill="{t["cartao"]}" stroke="{t["borda2"]}" '
-          f'stroke-width="1.3"/>')
-    for i, (nome, cat, ic) in enumerate(INVENTARIO):
-        vis = [1 if k == i else 0 for k in range(len(INVENTARIO))]
-        s.add(f'<g opacity="{vis[0]}">' + anim('opacity', vis + vis[:1], ciclo, tempos, discreto=True),
-              s.texto(px + 26, py + 40, cat.upper(), MONO, 12, t['cinza'], espaco=.08),
-              s.texto(px + 24, py + 92, nome, SERIF_PEQ_IT, 34 if medir(nome, SERIF_PEQ_IT, 34) < pw - 60 else 28,
-                      t['destaque']),
-              s.texto(px + 26, py + 134, f'item {i + 1} de {len(INVENTARIO)}', MONO, 12.5, t['cinza']), '</g>')
-    s.add(s.texto(px + pw - 22, py + 134, 'Fora do trabalho', MONO, 12.5, t['cinza'], ancora='end'))
-    s.add(s.texto(X0, 418, 'Um item por vez: o que eu jogo, assisto, escuto e leio.', SANS, 17, t['texto2']))
-    s.salvar('fora.svg')
+def pessoa(s, x, y, w, h, cor, fundo, borda):
+    """Silhueta de pessoa na foto do crachá: cabeça e ombros, cortados pela moldura."""
+    cid = s.novo_id('foto')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/></clipPath>')
+    cx = x + w / 2
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fundo}" stroke="{borda}"/>'
+            f'<g clip-path="url(#{cid})" fill="{cor}"><circle cx="{cx}" cy="{y + h * .4:.1f}" r="{w * .19:.1f}"/>'
+            f'<path d="M{cx - w * .36:.1f} {y + h + 2}v-{h * .1:.1f}a{w * .36:.1f} {h * .28:.1f} 0 0 1 {w * .72:.1f} 0'
+            f'v{h * .1:.1f}z"/></g>')
 
 
-# ─── 8. Contato ──────────────────────────────────────────────────────────────
+def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
+    """Crachá pendurado no cordão, balançando a partir do gancho (gx, gy)."""
+    w, h = 238, 300
+    queda = 70
+    bx, by = gx - w / 2, gy + queda
+    rnd = random.Random(60 + k)
+    ang = 2.4 + k * .4
+    dur = 3.6 + k * .55
+    o = [f'<g><animateTransform attributeName="transform" type="rotate" '
+         f'values="{-ang} {gx} {gy};{ang} {gx} {gy};{-ang} {gx} {gy}" dur="{dur:.2f}s" begin="{-k * 1.3:.1f}s" '
+         f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>',
+         f'<path d="M{gx - 26} {gy}L{gx - 7} {by - 8}M{gx + 26} {gy}L{gx + 7} {by - 8}" stroke="{t["destaque"]}" '
+         f'stroke-width="9" stroke-linecap="round"/>',
+         f'<rect x="{gx - 10}" y="{by - 14}" width="20" height="16" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
+         f'stroke-width="1.4"/>',
+         f'<rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16" fill="#fbfaf6" stroke="{t["texto"]}" stroke-width="2"/>']
+    faixa = t['destaque'] if laranja else t['texto']
+    cid = s.novo_id('cr')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16"/></clipPath>')
+    o.append(f'<g clip-path="url(#{cid})"><rect x="{bx}" y="{by}" width="{w}" height="64" fill="{faixa}"/></g>')
+    o.append(f'<rect x="{gx - 22}" y="{by + 12}" width="44" height="9" rx="4.5" fill="#fbfaf6" stroke="{t["texto"]}" '
+             f'stroke-width="1.2"/>')
+    o.append(s.texto(gx, by + 50, empresa, PLACA, 15 if len(empresa) > 6 else 19, '#ffffff', ancora='middle', espaco=.02))
+    o.append(pessoa(s, bx + 22, by + 84, 66, 76, t['texto2'], t['cartao'], t['borda2']))
+    o.append(s.texto(bx + 102, by + 104, 'NOME', MONO, 10.5, t['cinza']))
+    o.append(s.texto(bx + 102, by + 124, 'Lucas', ARCHIVO_MED, 17, t['texto']))
+    o.append(s.texto(bx + 102, by + 145, 'Araújo', ARCHIVO_MED, 17, t['texto']))
+    if '\n' in cargo:   # cargo em duas linhas: a primeira menor, por cima
+        antes, cargo = cargo.split('\n')
+        o.append(s.texto(bx + 22, by + 181, antes, PLACA, 15, t['texto2'], espaco=.02))
+        o.append(s.texto(bx + 22, by + 208, cargo, PLACA, 25, t['texto'], espaco=-.01))
+        o.append(s.texto(bx + 22, by + 230, linha, ARCHIVO, 14, t['cinza']))
+    else:
+        o.append(s.texto(bx + 22, by + 198, cargo, PLACA, 27 if len(cargo) < 9 else 25, t['texto'], espaco=-.01))
+        o.append(s.texto(bx + 22, by + 222, linha, ARCHIVO, 14, t['cinza']))
+    # código de barras
+    x = bx + 22
+    while x < bx + w - 26:
+        lw = rnd.choice((1.2, 1.2, 2.2, 3.4))
+        o.append(f'<rect x="{x:.1f}" y="{by + 244}" width="{lw}" height="34" fill="{t["texto"]}"/>')
+        x += lw + rnd.choice((1.6, 2.4, 3.2))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def crachas():
+    t = INDUSTRIA
+    W, H = 1200, 560
+    s = Svg(W, H, 'De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de '
+                  'operação, contratado, de 2020 a 2024).', fundo=t['fundo'], borda=t['borda2'])
+    s.defs.append(f'<pattern id="papel" width="22" height="22" patternUnits="userSpaceOnUse">'
+                  f'<circle cx="2" cy="2" r=".9" fill="{t["borda2"]}" opacity=".55"/></pattern>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#papel)"/>')
+    s.add(s.texto(X0, 76, 'De onde eu vim', MONO, 14, t['cinza']))
+    yt = 128
+    s.add(f'<rect x="{X0}" y="{yt - 7}" width="{X1 - X0}" height="14" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
+          f'stroke-width="1.6"/>', parafusos(X0, yt - 7, X1 - X0, 14, t['texto'], 2.4, 7))
+    for k, (emp, cargo, linha, lar) in enumerate(CRACHAS):
+        gx = 600 + (k - 1) * 340
+        s.add(f'<circle cx="{gx}" cy="{yt}" r="5" fill="{t["fundo"]}" stroke="{t["texto"]}" stroke-width="2"/>',
+              f'<g class="sobe" style="animation-delay:{.2 + k * .12:.2f}s">',
+              cracha(s, gx, yt, k, emp, cargo, linha, lar, t), '</g>')
+    s.salvar('crachas.svg')
+
+
+# ─── 6. Contato ──────────────────────────────────────────────────────────────
 
 def contato():
     t = LUCAS
@@ -948,7 +686,7 @@ def contato():
     s.add('<g class="sobe" style="animation-delay:.2s">',
           s.linha(600, 330, [('Me chama pra ', SERIF, t['texto']), ('conversar', SERIF_IT, t['destaque']),
                              ('.', SERIF, t['texto'])], 58, ancora='middle', espaco=-.025), '</g>')
-    s.add(s.texto(600, 374, 'Sobre trabalho, sobre um sistema ou pra uma partida. Eu mesmo respondo.', SANS, 18,
+    s.add(s.texto(600, 374, 'Sobre trabalho ou sobre um sistema. Eu mesmo respondo.', SANS, 18,
                   t['texto2'], ancora='middle'))
     email = 'lucas@digivols.com.br'
     fe = F('fraunces', wght=500, opsz=72)
@@ -993,8 +731,8 @@ def botao(c, k):
 if __name__ == '__main__':
     os.makedirs(SAIDA, exist_ok=True)
     so = set(sys.argv[1:])
-    pecas = dict(topo=topo, industria=industria, ti=ti, digivolution=digivolution, faculdade=faculdade,
-                 projetos=projetos, fora=fora, contato=contato)
+    pecas = dict(topo=topo, digivolution=digivolution, faculdade=faculdade, projetos=projetos, crachas=crachas,
+                 contato=contato)
     for nome, f in pecas.items():
         if not so or nome in so:
             f()
