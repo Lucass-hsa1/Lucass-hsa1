@@ -13,7 +13,7 @@
   <a href="https://healthy-ecom.digivols.com.br">Healthy Ecom</a>
 </p>
 
-<a href="https://lucasaraujo-dev.com/#faculdade"><img src="assets/faculdade.svg" width="100%" alt="Engenharia da Computação, cursando junto com o trabalho na Digivolution. Na arte, um contador de 4 bits contando de 0 a 15."></a>
+<a href="https://lucasaraujo-dev.com/#faculdade"><img src="assets/faculdade.svg" width="100%" alt="Engenharia da Computação, bacharelado na Universidade de Franca (Unifran), de 2023 a 2027, junto com o trabalho na Digivolution. Na arte, um contador de 4 bits contando de 0 a 15."></a>
 
 <br>
 

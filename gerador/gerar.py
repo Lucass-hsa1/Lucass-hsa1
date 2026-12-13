@@ -453,7 +453,8 @@ def display(x, y, h, cor, apagado, ciclo, passo):
 def faculdade():
     t = FACULDADE
     W, H = 1200, 684
-    s = Svg(W, H, 'Faculdade: estou cursando Engenharia da Computação, em paralelo com a Digivolution. Na arte, um '
+    s = Svg(W, H, 'Faculdade: bacharelado em Engenharia da Computação na Universidade de Franca (Unifran), de 2023 a '
+                  '2027, em paralelo com a Digivolution. Na arte, um '
                   'contador de 4 bits contando de 0 a 15 em binário.', fundo=t['fundo'], borda=t['borda2'])
     s.defs.append(f'<pattern id="mm" width="12" height="12" patternUnits="userSpaceOnUse">'
                   f'<path d="M12 0H0V12" fill="none" stroke="{t["borda"]}" stroke-width=".5"/></pattern>')
@@ -468,7 +469,7 @@ def faculdade():
           s.texto(x - 3, 200, 'Engenharia', BRICOLAGE, 70, t['destaque'], espaco=-.04),
           s.linha(x - 3, 268, [('da Computação', BRICOLAGE, t['destaque']), ('.', BRICOLAGE, t['texto'])], 70, espaco=-.04),
           '</g>')
-    s.add(s.texto(x, 318, 'Curso junto com o trabalho na Digivolution.', SANS, 19, t['texto2']))
+    s.add(s.texto(x, 318, 'Bacharelado na Unifran, de 2023 a 2027, junto com o trabalho.', SANS, 19, t['texto2']))
 
     passo, ciclo = .75, .75 * 16
     tempos = [i * passo for i in range(16)] + [ciclo]
@@ -602,11 +603,113 @@ def arte_velas(s, x, y, w, h, t):
     return ''.join(o)
 
 
+def arte_arduino(s, x, y, w, h, t, ciclo=2.0):
+    """Placa, fios e protoboard: o LED do pino 13 pisca no mesmo ritmo do código ao lado."""
+    acende = lambda: anim('opacity', [1, 0], ciclo, [0, .5], discreto=True)       # noqa: E731
+    apaga = lambda: anim('opacity', [0, 1], ciclo, [0, .5], discreto=True)        # noqa: E731
+    o = []
+    # placa
+    bx, by, bw, bh = x + 46, y + 40, 200, 132
+    o.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="10" fill="{t["fundo"]}" stroke="{t["borda2"]}" '
+             f'stroke-width="1.4"/>')
+    o.append(f'<rect x="{bx - 14}" y="{by + 18}" width="30" height="30" rx="3" fill="{t["borda2"]}"/>'
+             f'<rect x="{bx - 10}" y="{by + 86}" width="24" height="28" rx="3" fill="{t["borda"]}" '
+             f'stroke="{t["borda2"]}"/>')
+    pinos = [bx + 64 + i * 9 for i in range(14)]
+    o.append(''.join(f'<rect x="{px}" y="{by + 10}" width="6" height="6" fill="{t["borda2"]}"/>' for px in pinos))
+    o.append(''.join(f'<rect x="{bx + 82 + i * 9}" y="{by + bh - 16}" width="6" height="6" fill="{t["borda2"]}"/>'
+                     for i in range(12)))
+    o.append(f'<rect x="{bx + 74}" y="{by + 58}" width="96" height="28" rx="3" fill="{t["cartao2"]}" '
+             f'stroke="{t["borda2"]}"/>')
+    o.append(''.join(f'<path d="M{bx + 80 + i * 8} {by + 54}v4M{bx + 80 + i * 8} {by + 86}v4" stroke="{t["borda2"]}" '
+                     f'stroke-width="2"/>' for i in range(11)))
+    o.append(f'<circle cx="{bx + 40}" cy="{by + 72}" r="9" fill="none" stroke="{t["borda2"]}" stroke-width="1.4"/>')
+    # LED da própria placa, junto com o de fora
+    o.append(f'<rect x="{bx + 46}" y="{by + 26}" width="7" height="4" rx="1" fill="{t["borda2"]}"/>'
+             f'<g>{acende()}<rect x="{bx + 46}" y="{by + 26}" width="7" height="4" rx="1" fill="{t["destaque"]}"/></g>')
+    # protoboard
+    px0, py0, pw, ph = x + 290, y + 46, 150, 120
+    o.append(f'<rect x="{px0}" y="{py0}" width="{pw}" height="{ph}" rx="6" fill="{t["cartao2"]}" stroke="{t["borda2"]}" '
+             f'stroke-width="1.2"/>')
+    o.append(f'<path d="M{px0 + 8} {py0 + ph / 2}h{pw - 16}" stroke="{t["borda"]}" stroke-width="5"/>')
+    furos = []
+    for c in range(13):
+        for r in range(9):
+            if r == 4:
+                continue
+            furos.append(f'M{px0 + 15 + c * 10:.0f} {py0 + 16 + r * 11:.0f}h3v3h-3z')
+    o.append(f'<path d="{"".join(furos)}" fill="{t["borda"]}"/>')
+    # fios: pino 13 até o resistor, GND até a fileira de baixo
+    p13, gnd = pinos[1] + 3, pinos[3] + 3
+    o.append(f'<path d="M{p13} {by + 13}C{p13} {by - 26} {px0 + 26} {py0 - 24} {px0 + 26} {py0 + 18}" fill="none" '
+             f'stroke="{t["destaque"]}" stroke-width="2.6" stroke-linecap="round"/>')
+    o.append(f'<path d="M{gnd} {by + 13}C{gnd} {by - 14} {px0 - 18} {py0 + 2} {px0 - 18} {py0 + 70}S{px0 + 40} '
+             f'{py0 + ph - 6} {px0 + 96} {py0 + 105}" fill="none" stroke="{t["cinza"]}" stroke-width="2.2" '
+             f'stroke-linecap="round"/>')
+    # resistor e LED
+    rx_, ry_ = px0 + 26, py0 + 40
+    o.append(f'<path d="M{rx_} {py0 + 18}V{ry_}M{rx_} {ry_ + 26}V{py0 + 82}H{px0 + 76}" fill="none" '
+             f'stroke="{t["cinza"]}" stroke-width="1.6"/>')
+    o.append(f'<rect x="{rx_ - 5}" y="{ry_}" width="10" height="26" rx="4" fill="#c9a77a"/>'
+             + ''.join(f'<rect x="{rx_ - 5}" y="{ry_ + 5 + i * 6}" width="10" height="2.4" fill="{c}"/>'
+                       for i, c in enumerate(['#6b4a2b', '#1a1814', '#d1452f'])))
+    lx, ly = px0 + 86, py0 + 60
+    o.append(f'<path d="M{lx - 4} {ly + 10}V{py0 + 82}M{lx + 4} {ly + 10}V{py0 + 105}H{px0 + 96}" fill="none" '
+             f'stroke="{t["cinza"]}" stroke-width="1.6"/>')
+    corpo = f'M{lx - 9} {ly + 10}V{ly - 4}a9 9 0 0 1 18 0V{ly + 10}z'
+    o.append(f'<path d="{corpo}" fill="{t["borda2"]}"/>')
+    o.append(f'<g>{acende()}<circle cx="{lx}" cy="{ly}" r="30" fill="{t["destaque"]}" opacity=".16"/>'
+             f'<circle cx="{lx}" cy="{ly}" r="17" fill="{t["destaque"]}" opacity=".22"/>'
+             f'<path d="{corpo}" fill="{t["destaque"]}"/>'
+             f'<path d="M{lx - 4} {ly - 6}a5 5 0 0 1 5 -4" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/></g>')
+    o.append(f'<rect x="{lx - 11}" y="{ly + 9}" width="22" height="4" rx="1" fill="{t["borda2"]}"/>')
+    return ''.join(o), acende, apaga
+
+
+def arduino(s, x, y, w, h, t, aw=480):
+    """Cartão largo da bancada de eletrônica: arte à esquerda, texto à direita."""
+    cid = s.novo_id('pj')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16"/></clipPath>')
+    arte, acende, apaga = arte_arduino(s, x, y + (h - 210) / 2, aw, 210, t)
+    o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="{t["cartao"]}" stroke="{t["borda"]}" '
+         f'stroke-width="1.3"/>',
+         f'<g clip-path="url(#{cid})"><rect x="{x}" y="{y}" width="{aw}" height="{h}" fill="{t["cartao2"]}"/>'
+         + arte + '</g>',
+         f'<path d="M{x + aw} {y}v{h}" stroke="{t["borda"]}"/>',
+         cometa(x, y, w, h, 16, 10, 6.6, t['destaque'], tam=60, opacidade=.8)]
+    tx, yy = x + aw + 32, y + 56
+    o.append(f'<g transform="translate({tx} {yy - 16})" fill="none" stroke="{t["cinza"]}" stroke-width="1.6" '
+             f'stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="14" height="14" rx="2"/>'
+             f'<rect x="6" y="6" width="6" height="6" rx="1"/><path d="M6 0v2M12 0v2M6 16v2M12 16v2M0 6h2M0 12h2'
+             f'M16 6h2M16 12h2"/></g>')
+    o.append(s.texto(tx + 28, yy, 'Eletrônica com Arduino', SANS_FORTE, 20, t['texto']))
+    tipo = 'Bancada'
+    tw = medir(tipo, MONO, 11.5) + 18
+    o.append(f'<rect x="{x + w - 28 - tw:.1f}" y="{yy - 16}" width="{tw:.1f}" height="22" rx="11" fill="none" '
+             f'stroke="{t["destaque"]}"/>' + s.texto(x + w - 28 - tw / 2, yy - 1, tipo, MONO, 11.5, t['destaque'],
+                                                     ancora='middle'))
+    corpo, _ = s.paragrafo(tx, yy + 36, 'Circuitos e protótipos na bancada, juntando a eletrônica que aprendi na '
+                                        'manutenção com a programação do dia a dia.', SANS, 15, t['texto2'],
+                           x + w - 28 - tx, 1.5, max_linhas=3)
+    o.append(corpo)
+    # o código que faz o LED piscar
+    cy = y + h - 30
+    base = s.linha(tx, cy, [('digitalWrite', MONO, t['texto2']), ('(13, ', MONO, t['cinza'])], 13)
+    lw = medir('digitalWrite(13, ', MONO, 13)
+    o.append(base)
+    o.append(f'<g>{acende()}' + s.linha(tx + lw, cy, [('HIGH', MONO_MED, t['destaque']), (');', MONO, t['cinza'])], 13)
+             + '</g>')
+    o.append(f'<g opacity="0">{apaga()}' + s.linha(tx + lw, cy, [('LOW', MONO_MED, t['cinza']), (');', MONO, t['cinza'])],
+                                                     13) + '</g>')
+    return ''.join(o)
+
+
 def projetos():
     t = LUCAS
-    W, H = 1200, 640
+    W, H = 1200, 900
     s = Svg(W, H, 'Projetos pessoais: Gambito Eterno, um xadrez com cartas no estilo roguelike; InnoByte Shop, minha '
-                  'loja de tecnologia; e Investidor, um assistente da bolsa com vários modelos de IA, de uso só meu.',
+                  'loja de tecnologia; Investidor, um assistente da bolsa com vários modelos de IA, de uso só meu; e '
+                  'eletrônica com Arduino na bancada, com circuitos e protótipos.',
             fundo=t['fundo'], borda=t['borda'])
     s.add(faiscas(random.Random(23), 30, 0, 0, W, H, t['destaque']))
     s.add('<g class="sobe" style="animation-delay:.1s">', s.texto(X0, 92, 'Por conta própria', MONO, 14, t['cinza']),
@@ -650,6 +753,7 @@ def projetos():
                        f'fill="none" stroke="{t["cinza"]}" stroke-width="1.3"/>',
                        s.texto(x + 42, y + h - 24, 'só eu uso, sem acesso público', MONO, 12.5, t['cinza'])]
         s.add(f'<g class="sobe" style="animation-delay:{.2 + k * .12:.2f}s">', *partes, '</g>')
+    s.add('<g class="sobe" style="animation-delay:.56s">', arduino(s, X0, y + h + gap, X1 - X0, 236, t), '</g>')
     s.salvar('projetos.svg')
 
 
