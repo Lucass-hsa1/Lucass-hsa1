@@ -41,8 +41,7 @@ def arcade(s, t):
     tam = px * 8
     y1 = TOPO + 7 * px
     y2 = y1 + 13 * px
-    o = [s.texto(ESQ + LARG - 10, 172, '1UP', f, 13, t['destaque'], ancora='end',
-                 extra='class="pisca" style="animation-duration:1.1s"')]
+    o = []
     camadas = {
         'LUCAS': (y1, t['texto'], ['#59606f', '#3d4250', '#292d37', '#1d2028']),
         'ARAÚJO': (y2, t['destaque'], ['#c2701a', '#8f4f0f', '#5e330a', '#3b2108']),

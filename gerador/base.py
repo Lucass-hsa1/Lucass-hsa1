@@ -8,6 +8,7 @@ import io
 import json
 import math
 import os
+import re
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -140,6 +141,11 @@ class Svg:
             self.defs.append(f'<clipPath id="moldura"><rect width="{w}" height="{h}" rx="{raio}"/></clipPath>')
             self.corpo.append(f'<rect width="{w}" height="{h}" rx="{raio}" fill="{fundo}"/>')
         self.borda = (raio, borda) if borda else None
+
+    def ajustar_altura(self):
+        """Refaz a moldura depois de mudar `h` (artes com altura que depende do texto)."""
+        for lista in (self.defs, self.corpo):
+            lista[0] = re.sub(r'(<rect width="[^"]+" height=")[^"]+', rf'\g<1>{self.h}', lista[0], count=1)
 
     def novo_id(self, prefixo='i'):
         self.ids += 1
