@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Baixa o calendário público de contribuições para contribuicoes.json.
 
+Roda todo dia em .github/workflows/atualizar.yml. Se o GitHub mudar a página, para aqui e os cards ficam como estão.
+
     python3 -I gerador/atualizar.py && python3 -I gerador/gerar.py topo digivolution
 """
 import json
@@ -9,7 +11,8 @@ import re
 import urllib.request
 
 USUARIO = 'Lucass-hsa1'
-html = urllib.request.urlopen(f'https://github.com/users/{USUARIO}/contributions', timeout=30).read().decode()
+pedido = urllib.request.Request(f'https://github.com/users/{USUARIO}/contributions', headers={'Accept-Language': 'en'})
+html = urllib.request.urlopen(pedido, timeout=30).read().decode()
 datas = {}
 for td in re.findall(r'<td[^>]*data-date[^>]*>', html):
     datas[re.search(r'id="([^"]+)"', td)[1]] = re.search(r'data-date="([^"]+)"', td)[1]

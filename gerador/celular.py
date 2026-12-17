@@ -41,8 +41,8 @@ def topo():
                                ('back', 'Node.js · Prisma'), ('dados', 'PostgreSQL · Redis'),
                                ('ia', 'agentes · RAG · voz'), ('infra', 'Docker · Linux · CI/CD')]),
         ('formação', [('curso', 'Engenharia da Computação')]),
-        ('github', [('atividade', f'{g.total_redondo()} contribuições'), ('projetos', f'{g.REPOSITORIOS} repositórios privados'),
-                    ('código', f'{g.LINHAS} de linhas')]),
+        ('github', [('atividade', f'{g.total_redondo()} contribuições'), ('projetos', f'{g.repositorios()} repositórios privados'),
+                    ('código', f'{g.linhas_de_codigo()} de linhas')]),
     ]
     yy, corpo = y + 6, []
     for titulo, itens in blocos:

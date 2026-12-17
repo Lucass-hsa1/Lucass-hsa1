@@ -56,7 +56,7 @@ SISTEMAS = [
     ('probarber', 'ProBarber Manager', 'Barbearias', 'probarbermanager.com.br', '+2 mil agendamentos'),
     ('chatz', 'chatz', 'Atendimento', 'ochatz.com.br', '+105 mil mensagens'),
     ('catalogo', 'Catálogo Plus', 'Lojas e distribuidores', 'seucatalogoplus.com.br', '+19 mil produtos cadastrados'),
-    ('automax', 'AUTOMAX + OTTO', 'Automação', 'oautomax.com.br', '+83 mil pedidos sincronizados'),
+    ('automax', 'AUTOMAX + OTTO', 'Automação', 'oautomax.com.br', '+108 mil ações automatizadas'),
     ('goleads', 'GoLeads', 'Prospecção', 'ogoleads.com.br', '+6 mil leads na base'),
     ('healthy', 'Healthy Ecom', 'E-commerce', 'healthyecomerce.com.br', '+4 mil pedidos de marketplaces'),
 ]
@@ -128,10 +128,39 @@ def total_redondo():
     return '+' + f'{contribuicoes()["total"] // 100 * 100:,}'.replace(',', '.')
 
 
-# Contado em 17/12/2026 nos repositórios dele (44 no GitHub, só o do perfil é público). Linhas: só código versionado, sem bibliotecas, arquivos
-# gerados nem cópias repetidas entre projetos, e sem o que foi feito com outra pessoa; deu 1,38 milhão.
-REPOSITORIOS = '+40'
-LINHAS = '+1 milhão'
+def numeros():
+    """Repositórios e linhas de código, em numeros.json (a contagem é feita fora daqui: quase tudo é privado).
+
+    Linhas: só código versionado, sem bibliotecas, arquivos gerados nem cópias repetidas entre projetos, e sem o que
+    foi feito com outra pessoa.
+    """
+    with open(os.path.join(AQUI, 'numeros.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def repositorios():
+    return f'+{numeros()["repositorios"] // 10 * 10}'
+
+
+def linhas_de_codigo():
+    """1.380.000 vira '+1,3 milhão' (sempre arredondado pra baixo)."""
+    d = numeros()['linhas'] // 100_000
+    n = f'{d // 10},{d % 10}' if d % 10 else f'{d // 10}'
+    return f'+{n} ' + ('milhão' if d < 20 else 'milhões')
+
+
+def atualizar_leiame():
+    """O texto alternativo do README repete os números do topo: troca junto."""
+    caminho = os.path.join(os.path.dirname(AQUI), 'README.md')
+    with open(caminho, encoding='utf-8') as f:
+        antes = f.read()
+    novo = (f'No GitHub: mais de {total_redondo()[1:]} contribuições, mais de {repositorios()[1:]} repositórios '
+            f'privados e mais de {linhas_de_codigo()[1:]} de linhas de código.')
+    depois, n = re.subn(r'No GitHub: mais de .*? de linhas de código\.', novo, antes)
+    assert n == 1, 'frase dos números não encontrada no README'
+    if depois != antes:
+        with open(caminho, 'w', encoding='utf-8') as f:
+            f.write(depois)
 
 
 def info_neofetch():
@@ -155,8 +184,8 @@ def info_neofetch():
         ]),
         ('github', [
             ('atividade', f'{total_redondo()} contribuições'),
-            ('projetos', f'{REPOSITORIOS} repositórios privados'),
-            ('código', f'{LINHAS} de linhas'),
+            ('projetos', f'{repositorios()} repositórios privados'),
+            ('código', f'{linhas_de_codigo()} de linhas'),
         ]),
     ]
 
@@ -417,18 +446,20 @@ def digivolution():
     barras, dados = cidade(s, 448, yc + 116, t)
     s.add(f'<g class="aparece" style="animation-delay:.2s">{barras}</g>')
     s.add('<g class="sobe" style="animation-delay:.3s">',
-          s.texto(X0 + 32, yc + 62, 'meu último ano no GitHub', MONO, 13, t['cinza']),
-          s.texto(X0 + 30, yc + 128, total_redondo(), OUTFIT, 64, t['destaque'], espaco=-.03),
-          s.texto(X0 + 32, yc + 158, 'contribuições', GROTESK_MED, 18, t['texto']), '</g>')
-    pilha = ['TypeScript', 'Next.js', 'Prisma', 'PostgreSQL', 'Docker', 'Linux']
-    x, y = X0 + 32, yc + 226
+          s.texto(X0 + 32, yc + 46, 'meu último ano no GitHub', MONO, 13, t['cinza']),
+          s.texto(X0 + 30, yc + 112, total_redondo(), OUTFIT, 64, t['destaque'], espaco=-.03),
+          s.texto(X0 + 32, yc + 142, 'contribuições', GROTESK_MED, 18, t['texto']), '</g>')
+    pilha = ['TypeScript', 'Next.js', 'React', 'Node.js', 'Prisma', 'Python', 'PostgreSQL', 'Redis', 'Docker',
+             'Tailwind', 'Linux', 'CI/CD', '...']
+    x, y = X0 + 32, yc + 192
     for i, p in enumerate(pilha):
         pw = medir(p, MONO, 12.5) + 22
-        if x + pw > X0 + 290:
+        if x + pw > X0 + 304:
             x, y = X0 + 32, y + 34
         s.add(f'<rect x="{x:.1f}" y="{y - 17}" width="{pw:.1f}" height="25" rx="12.5" fill="none" stroke="{t["borda2"]}"/>',
               s.texto(x + 11, y, p, MONO, 12.5, t['texto2']))
         x += pw + 8
+    assert y < yc + 316, 'as stacks passaram do quadro'
 
     # sistemas no ar
     y0 = yc + 330 + 34
@@ -987,6 +1018,7 @@ if __name__ == '__main__':
     for nome, f in pecas.items():
         if not so or nome in so:
             f()
+    atualizar_leiame()
     if not so or 'botoes' in so:
         for k, c in enumerate(CONTATOS):
             botao(c, k)

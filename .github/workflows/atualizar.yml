@@ -1,0 +1,41 @@
+name: Atualizar os números do perfil
+
+# Todo dia: baixa as contribuições, redesenha os cards que usam os números e publica só se algo mudou.
+on:
+  schedule:
+    - cron: '23 9 * * *'    # 06h23 em Brasília
+  push:
+    branches: [main]
+    paths: ['gerador/numeros.json', '.github/workflows/atualizar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: atualizar-perfil
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: gerador/requirements.txt
+      - run: pip install -r gerador/requirements.txt
+      - run: python -I gerador/atualizar.py
+      - run: python -I gerador/gerar.py topo digivolution celular
+      - name: Publicar se mudou
+        run: |
+          git add -A assets gerador/contribuicoes.json README.md
+          git diff --cached --quiet && { echo 'nada mudou'; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Números do perfil de $(date -u +%d/%m/%Y)"
+          git pull --rebase origin main
+          git push
