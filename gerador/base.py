@@ -25,7 +25,6 @@ ARQUIVOS = {
     'figtree': 'Figtree.woff2',
     'archivo': 'Archivo.woff2',
     'mono': 'JetBrainsMono.woff2',
-    'bricolage': 'BricolageGrotesque.woff2',
     'outfit': 'Outfit.ttf',
     'grotesk': 'SpaceGrotesk.ttf',
     'pressstart': 'PressStart2P.woff2',   # só o nome do topo, no GitHub

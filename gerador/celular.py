@@ -155,25 +155,6 @@ def projetos():
     s.salvar('projetos-cel.svg')
 
 
-def faculdade():
-    t = g.FACULDADE
-    H = 830
-    s = Svg(W, H, 'Engenharia da Computação na Unifran, com conclusão prevista para 2027.', fundo=t['fundo'],
-            borda=t['borda2'])
-    s.add(f'<rect x="20" y="20" width="{W - 40}" height="{H - 40}" fill="none" stroke="{t["texto"]}" stroke-width="1.6"/>',
-          _grupo(s.texto(M + 8, 92, 'Em paralelo com o trabalho', g.MONO, 24, t['cinza'])
-                 + s.texto(M + 5, 176, 'Engenharia', g.BRICOLAGE, 70, t['destaque'], espaco=-.04)
-                 + s.linha(M + 5, 252, [('da Computação', g.BRICOLAGE, t['destaque']), ('.', g.BRICOLAGE, t['texto'])], 70,
-                           espaco=-.04)
-                 + s.texto(M + 8, 316, 'Bacharelado na Unifran, com', g.SANS, 30, t['texto2'])
-                 + s.texto(M + 8, 356, 'conclusão prevista para 2027.', g.SANS, 30, t['texto2'])))
-    e = (L - 16) / 402
-    s.add(f'<g transform="translate({M + 8} 408) scale({e:.4f})">')
-    g.contador(s, 0, 0, t)
-    s.add('</g>')
-    s.salvar('faculdade-cel.svg')
-
-
 def contato():
     t = g.LUCAS
     s = Svg(W, 600, 'Me chama pra conversar: lucas@digivols.com.br.', fundo=t['fundo'], borda=t['borda'])
@@ -201,5 +182,5 @@ def botoes():
 
 
 def todas():
-    for f in (topo, digivolution, crachas, projetos, faculdade, contato, botoes):
+    for f in (topo, digivolution, crachas, projetos, contato, botoes):
         f()

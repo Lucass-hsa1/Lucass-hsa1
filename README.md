@@ -24,10 +24,6 @@
   <a href="https://innobyteshop.com.br">Visitar a InnoByte Shop</a>
 </p>
 
-<a href="https://lucasaraujo-dev.com/#faculdade"><picture><source media="(max-width: 600px)" srcset="assets/faculdade-cel.svg"><img src="assets/faculdade.svg" width="100%" alt="Engenharia da Computação, bacharelado na Universidade de Franca (Unifran), com conclusão prevista para 2027."></picture></a>
-
-<br>
-
 <a href="mailto:lucas@digivols.com.br"><picture><source media="(max-width: 600px)" srcset="assets/contato-cel.svg"><img src="assets/contato.svg" width="100%" alt="Me chama pra conversar: lucas@digivols.com.br. Uma vaga, um projeto ou um sistema pra sua empresa. Eu mesmo respondo."></picture></a>
 
 <p align="center">

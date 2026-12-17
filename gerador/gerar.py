@@ -46,7 +46,6 @@ MONO_MED = F('mono', wght=500)
 OUTFIT = F('outfit', wght=600)
 GROTESK = F('grotesk', wght=400)
 GROTESK_MED = F('grotesk', wght=500)
-BRICOLAGE = F('bricolage', wght=720)
 
 
 # ─── Conteúdo (os mesmos fatos do site, lib/content.ts) ──────────────────────
@@ -487,118 +486,7 @@ def digivolution():
     s.salvar('digivolution.svg')
 
 
-# ─── 3. Faculdade: contador de 4 bits ────────────────────────────────────────
-
-SEGMENTOS = {   # 7 segmentos: quais acendem em cada dígito hexadecimal
-    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg',
-    9: 'abcdfg', 10: 'abcefg', 11: 'cdefg', 12: 'adef', 13: 'bcdeg', 14: 'adefg', 15: 'aefg',
-}
-
-
-def display(x, y, h, cor, apagado, ciclo, passo):
-    """Dígito de 7 segmentos (0 a F) mudando a cada `passo`."""
-    w = h * .55
-    e = h * .11
-    segs = {
-        'a': (x + e, y, w - 2 * e, e), 'd': (x + e, y + h - e, w - 2 * e, e), 'g': (x + e, y + h / 2 - e / 2, w - 2 * e, e),
-        'f': (x, y + e, e, h / 2 - 1.5 * e), 'b': (x + w - e, y + e, e, h / 2 - 1.5 * e),
-        'e': (x, y + h / 2 + e / 2, e, h / 2 - 1.5 * e), 'c': (x + w - e, y + h / 2 + e / 2, e, h / 2 - 1.5 * e),
-    }
-    tempos = [i * passo for i in range(16)] + [ciclo]
-    o = []
-    for nome, (sx, sy, sw, sh) in segs.items():
-        o.append(f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{sw:.1f}" height="{sh:.1f}" rx="{e / 2:.1f}" fill="{apagado}"/>')
-        vals = [1 if nome in SEGMENTOS[v] else 0 for v in range(16)]
-        o.append(f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{sw:.1f}" height="{sh:.1f}" rx="{e / 2:.1f}" fill="{cor}">'
-                 + anim('opacity', vals + vals[:1], ciclo, tempos, discreto=True) + '</rect>')
-    return ''.join(o)
-
-
-def contador(s, bx, by, t):
-    """O contador: quatro flip-flops, LEDs e o display."""
-    passo, ciclo = .75, .75 * 16
-    tempos = [i * passo for i in range(16)] + [ciclo]
-    s.add(f'<rect x="{bx}" y="{by}" width="402" height="252" fill="#ffffff" stroke="{t["texto"]}" '
-          f'stroke-width="1.4"/>', s.texto(bx + 16, by + 26, 'contador de 4 bits', MONO, 12.5, t['cinza']))
-    pesos = [8, 4, 2, 1]
-    for j, p in enumerate(pesos):
-        fx = bx + 22 + j * 72
-        bit = 3 - j
-        vals = [(v >> bit) & 1 for v in range(16)]
-        s.add(f'<rect x="{fx}" y="{by + 120}" width="54" height="60" rx="4" fill="{t["cartao"]}" stroke="{t["texto"]}" '
-              f'stroke-width="1.6"/>', s.texto(fx + 27, by + 146, 'FF', MONO_MED, 13, t['texto'], ancora='middle'),
-              s.texto(fx + 27, by + 166, f'Q{bit}', MONO, 11.5, t['cinza'], ancora='middle'),
-              f'<path d="M{fx + 27} {by + 120}v-26" stroke="{t["texto"]}" stroke-width="1.4"/>',
-              f'<circle cx="{fx + 27}" cy="{by + 80}" r="13" fill="{t["cartao2"]}" stroke="{t["texto"]}" stroke-width="1.4"/>',
-              f'<circle cx="{fx + 27}" cy="{by + 80}" r="13" fill="{t["destaque"]}">'
-              + anim('opacity', vals + vals[:1], ciclo, tempos, discreto=True) + '</circle>',
-              s.texto(fx + 27, by + 52, str(p), MONO, 12, t['cinza'], ancora='middle'))
-        if j < 3:
-            s.add(f'<path d="M{fx + 54} {by + 150}h18" stroke="{t["texto"]}" stroke-width="1.4"/>')
-        for v in (0, 1):
-            vis = [1 if x_ == v else 0 for x_ in vals]
-            s.add(f'<g>{anim("opacity", vis + vis[:1], ciclo, tempos, discreto=True)}'
-                  + s.texto(fx + 27, by + 212, str(v), MONO_MED, 20, t['destaque'] if v else t['cinza'], ancora='middle')
-                  + '</g>')
-    s.add(display(bx + 318, by + 70, 110, t['destaque'], t['cartao2'], ciclo, passo))
-    for v in range(16):
-        vis = [1 if i == v else 0 for i in range(16)]
-        s.add(f'<g>{anim("opacity", vis + vis[:1], ciclo, tempos, discreto=True)}'
-              + s.texto(bx + 348, by + 212, f'= {v}', MONO_MED, 15, t['texto2'], ancora='middle') + '</g>')
-
-
-def faculdade():
-    t = FACULDADE
-    W, H = 1200, 590
-    s = Svg(W, H, 'Faculdade: bacharelado em Engenharia da Computação na Universidade de Franca (Unifran), com '
-                  'conclusão prevista para 2027, em paralelo com o trabalho. Na arte, um '
-                  'contador de 4 bits contando de 0 a 15 em binário.', fundo=t['fundo'], borda=t['borda2'])
-    s.defs.append(f'<pattern id="mm" width="12" height="12" patternUnits="userSpaceOnUse">'
-                  f'<path d="M12 0H0V12" fill="none" stroke="{t["borda"]}" stroke-width=".5"/></pattern>')
-    s.add(f'<rect width="{W}" height="{H}" fill="url(#mm)" opacity=".6"/>')
-    m = 30
-    s.add(f'<rect x="{m}" y="{m}" width="{W - 2 * m}" height="{H - 2 * m}" fill="none" stroke="{t["texto"]}" '
-          f'stroke-width="1.6"/>')
-    for cx, cy, sx, sy in ((14, 14, 1, 1), (W - 14, 14, -1, 1), (14, H - 14, 1, -1), (W - 14, H - 14, -1, -1)):
-        s.add(f'<path d="M{cx} {cy + sy * 22}V{cy}H{cx + sx * 22}" fill="none" stroke="{t["destaque"]}" stroke-width="2"/>')
-    x = 92
-    s.add('<g class="sobe" style="animation-delay:.15s">', s.texto(x, 104, 'Em paralelo com o trabalho', MONO, 14, t['cinza']),
-          s.linha(x - 3, 178, [('Engenharia da Computação', BRICOLAGE, t['destaque']), ('.', BRICOLAGE, t['texto'])], 70,
-                  espaco=-.04), '</g>')
-    s.add(s.texto(x, 226, 'Bacharelado na Unifran, com conclusão prevista para 2027.', SANS, 19, t['texto2']))
-
-    passo, ciclo = .75, .75 * 16
-    tempos = [i * passo for i in range(16)] + [ciclo]
-    # diagrama de tempo: CLK e Q0..Q3
-    dx, dy, larg = x, 292, 560
-    col = larg / 16
-    rotulos = ['CLK', 'Q0', 'Q1', 'Q2', 'Q3']
-    s.add(f'<rect x="{dx - 8}" y="{dy - 26}" width="{larg + 76}" height="{len(rotulos) * 46 + 22}" fill="#ffffff" '
-          f'stroke="{t["texto"]}" stroke-width="1.4"/>')
-    for r, rot in enumerate(rotulos):
-        yb = dy + r * 46 + 12
-        s.add(s.texto(dx + 4, yb - 2, rot, MONO_MED, 12.5, t['texto2']))
-        pts = []
-        for i in range(16):
-            x0 = dx + 52 + i * col
-            if r == 0:
-                pts += [(x0, yb), (x0, yb - 20), (x0 + col / 2, yb - 20), (x0 + col / 2, yb)]
-            else:
-                v = (i >> (r - 1)) & 1
-                pts += [(x0, yb - 20 * v), (x0 + col, yb - 20 * v)]
-        dpath = 'M' + ' L'.join(f'{a:.1f} {b:.1f}' for a, b in pts)
-        s.add(f'<path d="{dpath}" fill="none" stroke="{t["destaque"] if r else t["texto"]}" stroke-width="1.8" '
-              f'stroke-linejoin="round"/>')
-    cursor_x = [f'{dx + 52 + i * col:.1f}' for i in range(16)]
-    s.add(f'<rect x="{cursor_x[0]}" y="{dy - 22}" width="{col:.1f}" height="{len(rotulos) * 46 + 14}" '
-          f'fill="{t["destaque"]}" opacity=".1">' + anim('x', cursor_x + cursor_x[:1], ciclo, tempos, discreto=True)
-          + '</rect>')
-
-    contador(s, 744, 266, t)
-    s.salvar('faculdade.svg')
-
-
-# ─── 4. Projetos: cartões de repositório ────────────────────────────────────
+# ─── 3. Projetos: cartões de repositório ────────────────────────────────────
 
 def arte_gambito(s, x, y, w, h, t):
     lado = 26
@@ -812,7 +700,7 @@ def projetos():
     s.salvar('projetos.svg')
 
 
-# ─── 5. De onde eu vim: os crachás ──────────────────────────────────────────
+# ─── 4. De onde eu vim: os crachás ──────────────────────────────────────────
 
 CRACHAS = [
     ('SENAI', 'APRENDIZ', 'aprendizagem industrial · 2018', False),
@@ -956,7 +844,7 @@ def crachas():
     s.salvar('crachas.svg')
 
 
-# ─── 6. Contato ──────────────────────────────────────────────────────────────
+# ─── 5. Contato ──────────────────────────────────────────────────────────────
 
 def contato():
     t = LUCAS
@@ -1013,7 +901,7 @@ def botao(c, k):
 if __name__ == '__main__':
     os.makedirs(SAIDA, exist_ok=True)
     so = set(sys.argv[1:])
-    pecas = dict(topo=topo, digivolution=digivolution, faculdade=faculdade, projetos=projetos, crachas=crachas,
+    pecas = dict(topo=topo, digivolution=digivolution, projetos=projetos, crachas=crachas,
                  contato=contato)
     for nome, f in pecas.items():
         if not so or nome in so:
