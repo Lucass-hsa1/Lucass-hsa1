@@ -13,7 +13,7 @@
   <a href="https://healthyecomerce.com.br">Healthy Ecom</a>
 </p>
 
-<a href="https://lucasaraujo-dev.com/#industria"><picture><source media="(max-width: 600px)" srcset="assets/crachas-cel.svg"><img src="assets/crachas.svg" width="100%" alt="De onde eu vim: crachás do SENAI (aprendiz), do Grupo Bauminas (portaria, terceirizado por 1 ano, e analista de operação, contratado, de 2020 a 2024), da Vip Tecnologia (suporte técnico, redes e infraestrutura, de 2024 a 2026) e da Digivolution (fundador e desenvolvedor, full stack e DevOps, desde 2026)."></picture></a>
+<a href="https://lucasaraujo-dev.com/#industria"><picture><source media="(max-width: 600px)" srcset="assets/crachas-cel.svg"><img src="assets/crachas.svg" width="100%" alt="De onde eu vim: crachás do SENAI (aprendiz, 2018), do Grupo Bauminas (portaria, terceirizado, 2019, e analista de operação, contratado, de 2020 a 2024), da Vip Tecnologia (suporte técnico, redes e infraestrutura, de 2024 a 2026) e da Digivolution (fundador e desenvolvedor, full stack e DevOps, desde 2026)."></picture></a>
 
 <br>
 

@@ -815,8 +815,8 @@ def projetos():
 # ─── 5. De onde eu vim: os crachás ──────────────────────────────────────────
 
 CRACHAS = [
-    ('SENAI', 'APRENDIZ', 'aprendizagem industrial', False),
-    ('GRUPO BAUMINAS', 'PORTARIA', 'terceirizado · 1 ano', True),
+    ('SENAI', 'APRENDIZ', 'aprendizagem industrial · 2018', False),
+    ('GRUPO BAUMINAS', 'PORTARIA', 'terceirizado · 2019', True),
     ('GRUPO BAUMINAS', 'ANALISTA DE\nOPERAÇÃO', 'contratado · 2020 – 2024', True),
     ('VIP TECNOLOGIA', 'SUPORTE\nTÉCNICO', 'redes e infra · 2024 – 2026', False),
 ]
@@ -936,7 +936,7 @@ def cracha_digivolution(s, gx, gy, k, t):
 def crachas():
     t = INDUSTRIA
     W, H = 1200, 496
-    s = Svg(W, H, 'De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de '
+    s = Svg(W, H, 'De onde eu vim: crachás do SENAI (aprendiz, 2018) e do Grupo Bauminas (portaria, terceirizado, 2019, e analista de '
                   'operação, contratado, de 2020 a 2024), da Vip Tecnologia (suporte técnico, 2024 a 2026) e, hoje, da Digivolution (fundador e desenvolvedor, full stack e DevOps, desde 2026).', fundo=t['fundo'],
             borda=t['borda2'])
     s.defs.append(f'<pattern id="papel" width="22" height="22" patternUnits="userSpaceOnUse">'
