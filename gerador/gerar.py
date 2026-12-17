@@ -763,7 +763,27 @@ CRACHAS = [
     ('SENAI', 'APRENDIZ', 'aprendizagem industrial', False),
     ('GRUPO BAUMINAS', 'PORTARIA', 'terceirizado · 1 ano', True),
     ('GRUPO BAUMINAS', 'ANALISTA DE\nOPERAÇÃO', 'contratado · 2020 – 2024', True),
+    ('VIP TECNOLOGIA', 'SUPORTE\nTÉCNICO', 'redes e infra · 2024 – 2026', False),
 ]
+
+
+def balanco(k):
+    """Ângulo e duração do balanço do crachá k. Pequeno: com cinco na fila, mais que isso eles se batem."""
+    return 1.6 + k * .2, 3.6 + k * .55
+
+
+def switch(s, x, y, w):
+    """Switch de rede com os LEDs piscando, no lugar do código de barras do crachá da Vip."""
+    o = [f'<rect x="{x}" y="{y}" width="{w}" height="34" rx="5" fill="{TI["fundo"]}"/>']
+    rnd, n = random.Random(21), 8
+    passo = (w - 16) / n
+    for i in range(n):
+        px = x + 8 + i * passo + (passo - 16) / 2
+        o.append(f'<rect x="{px:.1f}" y="{y + 14}" width="16" height="13" rx="2" fill="{TI["cartao2"]}" '
+                 f'stroke="{TI["cinza"]}" stroke-width="1"/>'
+                 f'<circle cx="{px + 8:.1f}" cy="{y + 8}" r="2.3" fill="{TI["destaque"]}">'
+                 + anim('opacity', [1, .2, 1, 1, .3, 1], round(rnd.uniform(.9, 2.2), 2)) + '</circle>')
+    return ''.join(o)
 
 
 def pessoa(s, x, y, w, h, cor, fundo, borda):
@@ -783,13 +803,13 @@ def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
     queda = 70
     bx, by = gx - w / 2, gy + queda
     rnd = random.Random(60 + k)
-    ang = 2.4 + k * .4
-    dur = 3.6 + k * .55
+    vip = empresa.startswith('VIP')
+    ang, dur = balanco(k)
     o = [f'<g><animateTransform attributeName="transform" type="rotate" '
          f'values="{-ang} {gx} {gy};{ang} {gx} {gy};{-ang} {gx} {gy}" dur="{dur:.2f}s" begin="{-k * 1.3:.1f}s" '
          f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>',
-         f'<path d="M{gx - 26} {gy}L{gx - 7} {by - 8}M{gx + 26} {gy}L{gx + 7} {by - 8}" stroke="{t["destaque"]}" '
-         f'stroke-width="9" stroke-linecap="round"/>',
+         f'<path d="M{gx - 26} {gy}L{gx - 7} {by - 8}M{gx + 26} {gy}L{gx + 7} {by - 8}" '
+         f'stroke="{TI["destaque"] if vip else t["destaque"]}" stroke-width="9" stroke-linecap="round"/>',
          f'<rect x="{gx - 10}" y="{by - 14}" width="20" height="16" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
          f'stroke-width="1.4"/>',
          f'<rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16" fill="#fbfaf6" stroke="{t["texto"]}" stroke-width="2"/>']
@@ -799,7 +819,8 @@ def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
     o.append(f'<g clip-path="url(#{cid})"><rect x="{bx}" y="{by}" width="{w}" height="64" fill="{faixa}"/></g>')
     o.append(f'<rect x="{gx - 22}" y="{by + 12}" width="44" height="9" rx="4.5" fill="#fbfaf6" stroke="{t["texto"]}" '
              f'stroke-width="1.2"/>')
-    o.append(s.texto(gx, by + 50, empresa, PLACA, 15 if len(empresa) > 6 else 19, '#ffffff', ancora='middle', espaco=.02))
+    o.append(s.texto(gx, by + 50, empresa, PLACA, 15 if len(empresa) > 6 else 19,
+                     TI['destaque'] if vip else '#ffffff', ancora='middle', espaco=.02))
     o.append(pessoa(s, bx + 22, by + 84, 66, 76, t['texto2'], t['cartao'], t['borda2']))
     o.append(s.texto(bx + 102, by + 104, 'NOME', MONO, 10.5, t['cinza']))
     o.append(s.texto(bx + 102, by + 124, 'Lucas', ARCHIVO_MED, 17, t['texto']))
@@ -812,9 +833,10 @@ def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
     else:
         o.append(s.texto(bx + 22, by + 198, cargo, PLACA, 27 if len(cargo) < 9 else 25, t['texto'], espaco=-.01))
         o.append(s.texto(bx + 22, by + 222, linha, ARCHIVO, 14, t['cinza']))
-    # código de barras
+    if vip:
+        o.append(switch(s, bx + 22, by + 244, w - 44))
     x = bx + 22
-    while x < bx + w - 26:
+    while not vip and x < bx + w - 26:   # código de barras
         lw = rnd.choice((1.2, 1.2, 2.2, 3.4))
         o.append(f'<rect x="{x:.1f}" y="{by + 244}" width="{lw}" height="34" fill="{t["texto"]}"/>')
         x += lw + rnd.choice((1.6, 2.4, 3.2))
@@ -822,11 +844,46 @@ def cracha(s, gx, gy, k, empresa, cargo, linha, laranja, t):
     return ''.join(o)
 
 
+def cracha_digivolution(s, gx, gy, k, t):
+    """O crachá de hoje: mesmo formato dos outros, com o visual da Digivolution e a logo andando no lugar do código
+    de barras. `t` é o tema da arte em volta (só o contorno usa)."""
+    d = DIGI
+    w, h = 238, 300
+    bx, by = gx - w / 2, gy + 70
+    ang, dur = balanco(k)
+    cid = s.novo_id('cr')
+    s.defs.append(f'<clipPath id="{cid}"><rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16"/></clipPath>')
+    return ''.join([
+        f'<g><animateTransform attributeName="transform" type="rotate" '
+        f'values="{-ang} {gx} {gy};{ang} {gx} {gy};{-ang} {gx} {gy}" dur="{dur:.2f}s" begin="{-k * 1.3:.1f}s" '
+        f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>',
+        f'<path d="M{gx - 26} {gy}L{gx - 7} {by - 8}M{gx + 26} {gy}L{gx + 7} {by - 8}" stroke="{d["destaque"]}" '
+        f'stroke-width="9" stroke-linecap="round"/>',
+        f'<rect x="{gx - 10}" y="{by - 14}" width="20" height="16" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
+        f'stroke-width="1.4"/>',
+        f'<rect x="{bx}" y="{by}" width="{w}" height="{h}" rx="16" fill="{d["cartao"]}" stroke="{t["texto"]}" '
+        f'stroke-width="2"/>',
+        f'<g clip-path="url(#{cid})"><rect x="{bx}" y="{by}" width="{w}" height="64" fill="{d["destaque"]}"/></g>',
+        f'<rect x="{gx - 22}" y="{by + 12}" width="44" height="9" rx="4.5" fill="{t["fundo"]}" stroke="{t["texto"]}" '
+        f'stroke-width="1.2"/>',
+        s.texto(gx, by + 51, 'Digivolution', OUTFIT, 23, d['fundo'], ancora='middle', espaco=-.02),
+        pessoa(s, bx + 22, by + 84, 66, 76, d['destaque'], d['cartao2'], d['borda2']),
+        s.texto(bx + 102, by + 104, 'NOME', MONO, 10.5, d['cinza']),
+        s.texto(bx + 102, by + 124, 'Lucas', GROTESK_MED, 17, d['texto']),
+        s.texto(bx + 102, by + 145, 'Araújo', GROTESK_MED, 17, d['texto']),
+        s.texto(bx + 22, by + 181, 'Fundador e', OUTFIT, 17, d['texto2'], espaco=-.01),
+        s.texto(bx + 21, by + 207, 'Desenvolvedor', OUTFIT, 28, d['texto'], espaco=-.025),
+        s.texto(bx + 22, by + 229, 'full stack e DevOps', GROTESK, 14, d['destaque']),
+        marcha(s, gx - 2.5 * 33, by + 278, espaco=33, altura=40, cor=d['destaque']),
+        '</g>'])
+
+
 def crachas():
     t = INDUSTRIA
-    W, H = 1200, 560
+    W, H = 1200, 496
     s = Svg(W, H, 'De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de '
-                  'operação, contratado, de 2020 a 2024).', fundo=t['fundo'], borda=t['borda2'])
+                  'operação, contratado, de 2020 a 2024), da Vip Tecnologia (suporte técnico, 2024 a 2026) e, hoje, da Digivolution (fundador e desenvolvedor, full stack e DevOps).', fundo=t['fundo'],
+            borda=t['borda2'])
     s.defs.append(f'<pattern id="papel" width="22" height="22" patternUnits="userSpaceOnUse">'
                   f'<circle cx="2" cy="2" r=".9" fill="{t["borda2"]}" opacity=".55"/></pattern>')
     s.add(f'<rect width="{W}" height="{H}" fill="url(#papel)"/>')
@@ -834,11 +891,13 @@ def crachas():
     yt = 128
     s.add(f'<rect x="{X0}" y="{yt - 7}" width="{X1 - X0}" height="14" rx="3" fill="#8f8a80" stroke="{t["texto"]}" '
           f'stroke-width="1.6"/>', parafusos(X0, yt - 7, X1 - X0, 14, t['texto'], 2.4, 7))
-    for k, (emp, cargo, linha, lar) in enumerate(CRACHAS):
-        gx = 600 + (k - 1) * 340
+    esc_cr = .8   # cinco crachás lado a lado
+    for k in range(len(CRACHAS) + 1):
+        gx = 600 + (k - 2) * 218
+        peca = cracha(s, gx, yt, k, *CRACHAS[k], t) if k < len(CRACHAS) else cracha_digivolution(s, gx, yt, k, t)
         s.add(f'<circle cx="{gx}" cy="{yt}" r="5" fill="{t["fundo"]}" stroke="{t["texto"]}" stroke-width="2"/>',
               f'<g class="sobe" style="animation-delay:{.2 + k * .12:.2f}s">',
-              cracha(s, gx, yt, k, emp, cargo, linha, lar, t), '</g>')
+              f'<g transform="translate({gx} {yt}) scale({esc_cr}) translate({-gx} {-yt})">{peca}</g>', '</g>')
     s.salvar('crachas.svg')
 
 

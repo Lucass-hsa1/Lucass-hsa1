@@ -24,7 +24,7 @@
   <a href="https://innobyteshop.com.br">Visitar a InnoByte Shop</a>
 </p>
 
-<a href="https://lucasaraujo-dev.com/#industria"><img src="assets/crachas.svg" width="100%" alt="De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de operação, contratado, de 2020 a 2024)."></a>
+<a href="https://lucasaraujo-dev.com/#industria"><img src="assets/crachas.svg" width="100%" alt="De onde eu vim: crachás do SENAI (aprendiz) e do Grupo Bauminas (portaria, terceirizado, e analista de operação, contratado, de 2020 a 2024), da Vip Tecnologia (suporte técnico, redes e infraestrutura, 2024 a 2026) e, hoje, da Digivolution (fundador e desenvolvedor, full stack e DevOps)."></a>
 
 <br>
 
