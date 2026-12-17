@@ -11,6 +11,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I não põe a pasta do script no caminho
@@ -127,23 +128,40 @@ def total_redondo():
     return '+' + f'{contribuicoes()["total"] // 100 * 100:,}'.replace(',', '.')
 
 
+# Contado em 17/12/2026 nos repositórios dele (44 no GitHub, só o do perfil é público). Linhas: só código versionado, sem bibliotecas, arquivos
+# gerados nem cópias repetidas entre projetos, e sem o que foi feito com outra pessoa; deu 1,38 milhão.
+REPOSITORIOS = '+40'
+LINHAS = '+1 milhão'
+
+
 def info_neofetch():
+    """Blocos do terminal: (título, [(rótulo, valor), ...])."""
     return [
-        ('cargo', 'fundador e desenvolvedor'),
-        ('empresa', 'Digivolution, desde 2026'),
-        ('clientes', 'de pequenos a grandes'),
-        ('código', 'TypeScript · Python · SQL'),
-        ('front', 'Next.js · React · Tailwind'),
-        ('back', 'Node.js · Express · Prisma'),
-        ('dados', 'PostgreSQL · Redis · BullMQ'),
-        ('infra', 'Docker · Linux · Cloudflare'),
-        ('ia', 'agentes · RAG · voz · visão'),
-        ('estuda', 'Engenharia da Computação'),
-        ('github', f'{total_redondo()} contribuições'),
+        ('trabalho atual', [
+            ('empresa', 'Digivolution (fundador)'),
+            ('cargo', 'dev full stack e DevOps'),
+            ('clientes', 'de pequeno a grande porte'),
+        ]),
+        ('principais stacks', [
+            ('linguagens', 'TypeScript · Python · SQL'),
+            ('front', 'Next.js · React · Tailwind'),
+            ('back', 'Node.js · Express · Prisma'),
+            ('dados', 'PostgreSQL · Redis'),
+            ('ia', 'agentes · RAG · voz'),
+            ('infra', 'Docker · Linux · CI/CD'),
+        ]),
+        ('formação', [
+            ('cursando', 'Engenharia da Computação'),
+        ]),
+        ('github', [
+            ('atividade', f'{total_redondo()} contribuições'),
+            ('projetos', f'{REPOSITORIOS} repositórios privados'),
+            ('código', f'{LINHAS} de linhas'),
+        ]),
     ]
 
 
-# APIs oficiais que os sistemas usam (logo real de cada marca, nunca sigla)
+# APIs e ferramentas que os sistemas usam (logo real de cada marca, nunca sigla)
 WHATSAPP = ('M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 '
             '3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 '
             '24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881'
@@ -154,39 +172,59 @@ WHATSAPP = ('M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495
             '-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065'
             ' 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085'
             ' 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z')
+# (nome, arquivo[, cor do símbolo quando é SVG de uma cor só]); todas conferidas no código dos sistemas
 APIS = [
-    ('Meta · WhatsApp', None),
-    ('Mercado Livre', 'mercado-livre-simbolo.png'),
-    ('TikTok Shop', 'tiktok-nota.png'),
-    ('Shopee', 'shopee-simbolo.png'),
+    ('WhatsApp', None),
+    ('Mercado Livre', 'logos-integracoes/mercado-livre-simbolo.png'),
+    ('Shopee', 'logos-integracoes/shopee-simbolo.png'),
+    ('TikTok Shop', 'logos-integracoes/tiktok-nota.png'),
+    ('Asaas', 'logos-integracoes/asaas.png'),
+    ('Melhor Envio', 'logos-integracoes/melhor-envio.png'),
+    ('NFS-e', 'logos-integracoes/nfse.png'),
+]
+FERRAMENTAS = [     # símbolos do Simple Icons (CC0)
+    ('Claude Code', 'logos-ferramentas/claude.svg', '#D97757'),
+    ('Codex', 'logos-ferramentas/openai.svg', '#111111'),
+    ('OpenRouter', 'logos-ferramentas/openrouter.svg', '#5b6472'),
+    ('Cloudflare', 'logos-ferramentas/cloudflare.svg', '#F38020'),
+    ('Coolify', 'logos-ferramentas/coolify.svg', '#6B16ED'),
+    ('GitHub Actions', 'logos-ferramentas/githubactions.svg', '#2088FF'),
+    ('Playwright', 'logos-ferramentas/playwright.svg', '#2EAD33'),
 ]
 
 
-def apis_oficiais(s, x, y, w, t, h=60, gap=12, lista=APIS, rotulo=True):
-    """Faixa com as APIs oficiais: ladrilho branco com o símbolo real da marca e o nome ao lado."""
-    o = [s.texto(x, y + h / 2 - 4, 'APIs', MONO, 14, t['cinza']),
-         s.texto(x, y + h / 2 + 15, 'oficiais', MONO, 14, t['cinza'])] if rotulo else []
-    x0 = x + (132 if rotulo else 0)
-    lw = (x + w - x0 - gap * (len(lista) - 1)) / len(lista)
-    for k, (nome, arquivo) in enumerate(lista):
-        bx = x0 + k * (lw + gap)
-        q, lq = 40, 30
-        qx, qy = bx + 10, y + (h - q) / 2
-        if arquivo:
-            uri, (iw, ih) = imagem_b64(os.path.join(AQUI, 'logos-integracoes', arquivo), formato='PNG')
-            e = min(lq / iw, lq / ih)
-            dw, dh = iw * e, ih * e
-            logo = (f'<image href="{uri}" x="{qx + (q - dw) / 2:.1f}" y="{qy + (q - dh) / 2:.1f}" '
-                    f'width="{dw:.1f}" height="{dh:.1f}"/>')
-        else:
-            e = lq / 24
-            logo = (f'<path d="{WHATSAPP}" fill="#25D366" '
-                    f'transform="translate({qx + (q - lq) / 2:.1f} {qy + (q - lq) / 2:.1f}) scale({e:.4f})"/>')
-        o.append(f'<g class="sobe" style="animation-delay:{.5 + k * .12:.2f}s">'
-                 f'<rect x="{bx:.1f}" y="{y}" width="{lw:.1f}" height="{h}" rx="12" fill="{t["cartao"]}" '
+def simbolo(arquivo, cor, x, y, lado):
+    """Logo centrado num quadrado: PNG da marca, SVG de uma cor ou o WhatsApp (sem arquivo)."""
+    if arquivo and arquivo.endswith('.png'):
+        uri, (iw, ih) = imagem_b64(os.path.join(AQUI, arquivo), largura=96, formato='PNG')
+        e = min(lado / iw, lado / ih)
+        return (f'<image href="{uri}" x="{x + (lado - iw * e) / 2:.1f}" y="{y + (lado - ih * e) / 2:.1f}" '
+                f'width="{iw * e:.1f}" height="{ih * e:.1f}"/>')
+    d = WHATSAPP
+    if arquivo:
+        with open(os.path.join(AQUI, arquivo), encoding='utf-8') as f:
+            d = re.search(r' d="([^"]+)"', f.read()).group(1)
+    return f'<path d="{d}" fill="{cor or "#25D366"}" transform="translate({x:.1f} {y:.1f}) scale({lado / 24:.4f})"/>'
+
+
+def etiquetas(s, x, y, w, t, lista, h=44, gap=10, tam=14.5, q=30, atraso=.5, esticar=True):
+    """Fileira de etiquetas (logo + nome). Cada uma tem a largura do seu nome; a sobra é dividida entre todas."""
+    base = [8 + q + 9 + medir(item[0], GROTESK_MED, tam) + 12 for item in lista]
+    sobra = (w - sum(base) - gap * (len(lista) - 1)) / len(lista)
+    assert sobra >= 0, f'etiquetas não cabem: faltam {-sobra * len(lista):.0f} px'
+    o, bx = [], x
+    for k, item in enumerate(lista):
+        nome, arquivo, cor = (*item, None)[:3]
+        lw = base[k] + (sobra if esticar else 0)
+        ly = y + (h - q) / 2
+        dx = (sobra / 2 if esticar else 0)
+        o.append(f'<g class="sobe" style="animation-delay:{atraso + k * .07:.2f}s">'
+                 f'<rect x="{bx:.1f}" y="{y}" width="{lw:.1f}" height="{h}" rx="{h * .25:.0f}" fill="{t["cartao"]}" '
                  f'stroke="{t["borda2"]}" stroke-width="1.2"/>'
-                 f'<rect x="{qx:.1f}" y="{qy:.1f}" width="{q}" height="{q}" rx="9" fill="#ffffff"/>' + logo
-                 + s.texto(bx + 62, y + h / 2 + 5.5, nome, GROTESK_MED, 16, t['texto']) + '</g>')
+                 f'<rect x="{bx + dx + 8:.1f}" y="{ly:.1f}" width="{q}" height="{q}" rx="{q * .24:.1f}" fill="#ffffff"/>'
+                 + simbolo(arquivo, cor, bx + dx + 8 + q * .13, ly + q * .13, q * .74)
+                 + s.texto(bx + dx + 8 + q + 9, y + h / 2 + tam * .35, nome, GROTESK_MED, tam, t['texto']) + '</g>')
+        bx += lw + gap
     return ''.join(o)
 
 
@@ -213,7 +251,7 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
     with open(os.path.join(AQUI, 'assinatura-pixel.json'), encoding='utf-8') as f:
         pix = json.load(f)
     px = 4.1
-    lx, ly = x + 22, y + 186   # no meio da altura dos dados
+    lx, ly = x + 20, y + 206   # no meio da altura dos dados
     lado = px - .7
 
     def quadrados(lista):
@@ -225,21 +263,26 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
         if grupo:
             o.append(surge(1.0 + k / n * 1.8, f'<path d="{quadrados(grupo)}" fill="{t["destaque"]}"/>'))
     # dados
-    tx, ty, lh = x + 214, y + 112, 26
-    col = medir('clientes  ', MONO, 13.5)
+    tx, ty, lh = x + 208, y + 72, 24
+    col = medir('linguagens ', MONO, 13.5)
     linhas = [s.linha(tx, ty, [('lucas', MONO_MED, t['destaque']), ('@', MONO_MED, t['texto']),
-                                ('digivolution', MONO_MED, DIGI['destaque'])], 14),
-              s.texto(tx, ty + lh, '-' * 18, MONO, 13.5, t['borda2'])]
-    info = info_neofetch()
-    for i, item in enumerate(info):
-        rot, valor = item
-        yy = ty + (i + 2) * lh
-        linhas.append(s.texto(tx, yy, rot, MONO_MED, 13.5, t['destaque'])
-                      + s.texto(tx + col, yy, valor, MONO, 13.5, t['texto2']))
+                                ('digivolution', MONO_MED, DIGI['destaque'])], 14)]
+    yy = ty + 10
+    for titulo, itens in info_neofetch():
+        yy += 28
+        fim_t = tx + medir(titulo, MONO_MED, 13) + 10
+        linhas.append(s.texto(tx, yy, titulo, MONO_MED, 13, DIGI['destaque'])
+                      + f'<path d="M{fim_t:.1f} {yy - 4}H{x + w - 22}" stroke="{t["borda2"]}"/>')
+        for rot, valor in itens:
+            yy += lh
+            assert tx + col + medir(valor, MONO, 13.5) <= x + w - 10, valor
+            linhas.append(s.texto(tx, yy, rot, MONO_MED, 13.5, t['destaque'])
+                          + s.texto(tx + col, yy, valor, MONO, 13.5, t['texto2']))
+        yy += 6
     for i, l in enumerate(linhas):
         o.append(surge(1.2 + i * .13, l))
     # os blocos de cor do neofetch: as cores das etapas
-    by = ty + (len(linhas) - 1) * lh + 22
+    by = yy + 18
     cores = [LUCAS['destaque'], INDUSTRIA['destaque'], TI['destaque'], DIGI['destaque'], FACULDADE['destaque'],
              LUCAS['destaque2'], DIGI['destaque2'], t['texto']]
     o.append(surge(1.2 + len(linhas) * .13, ''.join(
@@ -254,16 +297,17 @@ def neofetch(s, x, y, w, h, t, ciclo=16.0):
 
 def topo():
     t = LUCAS
-    W, H = 1200, 720
+    W, H = 1200, 866
     s = Svg(W, H, 'Lucas Araújo, Minas Gerais. Desenvolvedor full stack e DevOps, fundador da Digivolution, com '
                   'especialidade em IA aplicada e generativa. Faço sistemas para empresas de pequeno a '
                   'grande porte com TypeScript, Python, Next.js, React, Node.js, Prisma, PostgreSQL, Redis e Docker, '
-                  'integrados às APIs oficiais da Meta (WhatsApp), Mercado Livre, TikTok Shop e Shopee. '
+                  'integrados a APIs como WhatsApp, Mercado Livre, Shopee, TikTok Shop, Asaas, Melhor Envio e NFS-e. '
                   'Cursando Engenharia da Computação.',
             fundo=t['fundo'], borda=t['borda'])
     s.add(faiscas(random.Random(11), 60, 0, 0, W, H, t['destaque']))
     ass, larg = assinatura(s, X0 - 4, 40, 64, t['destaque'], ciclo=11, atraso=.3)
     s.add(ass, s.texto(X0 + larg + 18, 84, 'lucasaraujo-dev.com', MONO, 15, t['cinza']))
+    s.add('<g transform="translate(0 44)">')     # a coluna desce pra ficar no meio da altura do terminal
     s.add('<g class="sobe" style="animation-delay:.15s">',
           s.texto(X0, 172, 'Minas Gerais, Brasil', MONO, 14, t['cinza']),
           '</g>', arcade(s, t))
@@ -294,10 +338,13 @@ def topo():
     tam_esp = min(34, 34 * 488 / medir(esp, OUTFIT, 34))
     s.add('<g class="sobe" style="animation-delay:.5s">',
           s.texto(X0 - 1, 538, esp, OUTFIT, tam_esp, t['destaque'], espaco=-.02),
-          s.texto(X0, 572, 'Especialidade em IA aplicada e generativa', SANS, 19, t['texto2']), '</g>')
+          s.texto(X0, 572, 'Especialidade em IA aplicada e generativa', SANS, 19, t['texto2']), '</g>', '</g>')
 
-    s.add('<g class="aparece" style="animation-delay:.3s">', neofetch(s, 600, 52, 528, 548, t), '</g>')
-    s.add(apis_oficiais(s, X0, 630, 1128 - X0, t))
+    s.add('<g class="aparece" style="animation-delay:.3s">', neofetch(s, 600, 40, 528, 590, t), '</g>')
+    s.add(s.texto(X0, 668, 'Algumas APIs que integro', SANS, 16, t['cinza']),
+          etiquetas(s, X0, 682, 1128 - X0, t, APIS),
+          s.texto(X0, 762, 'Algumas ferramentas do dia a dia', SANS, 16, t['cinza']),
+          etiquetas(s, X0, 776, 1128 - X0, t, FERRAMENTAS, atraso=.8))
     s.salvar('topo.svg')
 
 

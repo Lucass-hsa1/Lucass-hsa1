@@ -32,18 +32,43 @@ def topo():
                  + s.texto(M - 1, 550, 'full stack e DevOps', g.OUTFIT, 52, t['destaque'], espaco=-.02)
                  + s.texto(M, 604, 'Especialidade em IA aplicada', g.SANS, 30, t['texto2'])
                  + s.texto(M, 642, 'e generativa', g.SANS, 30, t['texto2']), .4))
-    y = 690
-    linhas = [('código', 'TypeScript · Python · SQL'), ('front', 'Next.js · React'), ('back', 'Node.js · Prisma'),
-              ('dados', 'PostgreSQL · Redis'), ('infra', 'Docker · Linux')]
-    s.add(f'<rect x="{M}" y="{y}" width="{L}" height="216" rx="16" fill="{t["cartao"]}" stroke="{t["borda2"]}"/>')
-    for i, (rot, valor) in enumerate(linhas):
-        yy = y + 46 + i * 37
-        s.add(s.texto(M + 22, yy, rot, g.MONO_MED, 24, t['destaque']), s.texto(M + 134, yy, valor, g.MONO, 24, t['texto2']))
-    s.add(s.texto(M, 950, 'APIs oficiais', g.MONO, 24, t['cinza']))
-    e = 1.36
-    for i in (0, 2):
-        s.add(f'<g transform="translate({M} {970 + i / 2 * 72:.0f}) scale({e})">'
-              + g.apis_oficiais(s, 0, 0, L / e, t, h=46, gap=10, lista=g.APIS[i:i + 2], rotulo=False) + '</g>')
+    # os mesmos blocos do terminal, com rótulo e valor em letra grande
+    y = 682
+    blocos = [
+        ('trabalho atual', [('empresa', 'Digivolution (fundador)'), ('cargo', 'dev full stack e DevOps'),
+                            ('clientes', 'de pequeno a grande porte')]),
+        ('principais stacks', [('linguagens', 'TypeScript · Python · SQL'), ('front', 'Next.js · React'),
+                               ('back', 'Node.js · Prisma'), ('dados', 'PostgreSQL · Redis'),
+                               ('ia', 'agentes · RAG · voz'), ('infra', 'Docker · Linux · CI/CD')]),
+        ('formação', [('curso', 'Engenharia da Computação')]),
+        ('github', [('atividade', f'{g.total_redondo()} contribuições'), ('projetos', f'{g.REPOSITORIOS} repositórios privados'),
+                    ('código', f'{g.LINHAS} de linhas')]),
+    ]
+    yy, corpo = y + 6, []
+    for titulo, itens in blocos:
+        yy += 42
+        corpo.append(s.texto(M + 22, yy, titulo, g.MONO_MED, 23, g.DIGI['destaque']))
+        corpo.append(f'<path d="M{M + 36 + medir(titulo, g.MONO_MED, 23):.0f} {yy - 7}H{W - M - 22}" stroke="{t["borda2"]}"/>')
+        for rot, valor in itens:
+            yy += 36
+            assert M + 172 + medir(valor, g.MONO, 23) <= W - M - 12, valor
+            corpo += [s.texto(M + 22, yy, rot, g.MONO_MED, 23, t['destaque']),
+                      s.texto(M + 172, yy, valor, g.MONO, 23, t['texto2'])]
+        yy += 12
+    cc, cod, opr, cf, coo, gh, pw = g.FERRAMENTAS
+    s.add(f'<rect x="{M}" y="{y}" width="{L}" height="{yy + 14 - y}" rx="16" fill="{t["cartao"]}" stroke="{t["borda2"]}"/>',
+          *corpo)
+    yy += 14
+    for titulo, filas in (('Algumas APIs que integro', (g.APIS[:2], g.APIS[2:4], g.APIS[4:])),
+                          ('Algumas ferramentas do dia a dia', ([cc, gh], [opr, cf], [cod, coo, pw]))):
+        yy += 54
+        s.add(s.texto(M, yy, titulo, g.SANS, 26, t['cinza']))
+        yy += 18
+        for fila in filas:
+            s.add(g.etiquetas(s, M, yy, L, t, fila, h=62, gap=12, tam=23, q=42))
+            yy += 74
+    s.h = H = yy + 24
+    s.ajustar_altura()
     s.salvar('topo-cel.svg')
 
 
